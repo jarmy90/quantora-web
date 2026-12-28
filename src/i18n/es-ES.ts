@@ -28,7 +28,7 @@ export const esES: Record<string, string> = {
 
   'home.eyebrow': 'Expert Advisors, explicados con evidencia',
   'home.heroTitle': 'Encuentra un Expert Advisor',
-  'home.heroAccent': 'compruébalo.',
+  'home.heroAccent': 'y compruébalo.',
   'home.heroBody':
     'Compara estrategias publicadas a través de resultados históricos, riesgo, costes de trading y una Quantora Score coherente, y aprende cómo encaja cada EA en MetaTrader 5.',
   'home.browse': 'Explorar estrategias',

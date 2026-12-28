@@ -35,7 +35,7 @@ export const enUS = {
 
   'home.eyebrow': 'Expert Advisors, explained through evidence',
   'home.heroTitle': 'Find an Expert Advisor',
-  'home.heroAccent': 'understand.',
+  'home.heroAccent': 'you can understand.',
   'home.heroBody':
     'Compare published strategies through historical results, risk, trading costs and a consistent Quantora Score, then learn how each EA fits into MetaTrader 5.',
   'home.browse': 'Explore strategies',
@@ -401,9 +401,9 @@ export const enUS = {
   'monitor.body':
     'A clearly labelled demo monitoring module is prepared for this strategy. No real MetaTrader connection is active yet, so nothing is reported as live.',
   'monitor.unavailableReason': 'No demo monitoring data is available for this strategy.',
-  'checkout.testBadge': 'Test mode � no real charge.',
+  'checkout.testBadge': 'Test mode — no real charge.',
   'checkout.title': 'Get this strategy (test checkout)',
-  'checkout.body': 'Test checkout only. Choose purchase (300 EUR one-time) or rental (10 EUR per month). Access is granted only after the signed payment confirmation � never from this page.',
+  'checkout.body': 'Test checkout only. Choose purchase (300 EUR one-time) or rental (10 EUR per month). Access is granted only after the signed payment confirmation — never from this page.',
   // QNT-0041 public pricing: 300 EUR one-time purchase / 10 EUR per month rental.
   'pricing.title': 'Pricing',
   'pricing.interval.one_time': 'one-time',
@@ -418,7 +418,7 @@ export const enUS = {
   'checkout.unavailable': 'Checkout is unavailable right now. Please try again later.',
   'checkout.signInRequired': 'Sign in to continue to checkout.',
   'checkout.successTitle': 'Payment received (test mode)',
-  'checkout.successBody': 'Your test payment was received. Access appears in your account only after the signed payment confirmation is processed � this page alone grants nothing.',
+  'checkout.successBody': 'Your test payment was received. Access appears in your account only after the signed payment confirmation is processed — this page alone grants nothing.',
   'checkout.goAccount': 'Go to your account',
   'checkout.cancelTitle': 'Checkout cancelled',
   'checkout.cancelBody': 'Nothing was charged. You can restart the test checkout from the strategy page at any time.',

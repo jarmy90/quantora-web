@@ -62,6 +62,7 @@ function RootDocument({ children }: { children: ReactNode }) {
   return (
     <html lang={lang}>
       <head>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="canonical" href={canonical} />
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content="Quantora" />

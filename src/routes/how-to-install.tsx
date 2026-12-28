@@ -2,6 +2,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Nav } from '../components/Nav';
 import { Footer } from '../components/Footer';
 import { publicStrategies } from '../catalog';
+import { STRATEGY_META } from '../data/strategyMeta';
+import { getActiveLocale, toTag } from '../i18n/locale';
 import { t } from '../i18n';
 import '../styles/app.css';
 
@@ -55,6 +57,7 @@ function CheckList({ items }: { items: string[] }) {
 }
 
 function HowToInstall() {
+  const lang = toTag(getActiveLocale()) === 'es' ? 'es' : 'en';
   return (
     <>
       <Nav />
@@ -129,17 +132,26 @@ function HowToInstall() {
                     <th>{t('easy.marketTableMarket')}</th>
                     <th>{t('easy.marketTableInstrument')}</th>
                     <th>{t('easy.marketTableTimeframe')}</th>
+                    <th>{lang === 'es' ? 'Símbolos / Sufijos' : 'Symbols / Suffixes'}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {publicStrategies.map((s) => (
-                    <tr key={s.id}>
-                      <td>{s.name}</td>
-                      <td>{s.market ?? '—'}</td>
-                      <td>{s.instrument ?? '—'}</td>
-                      <td>{s.period?.timeframe ? s.period.timeframe : t('easy.marketInDetails')}</td>
-                    </tr>
-                  ))}
+                  {publicStrategies.map((s) => {
+                    const meta = STRATEGY_META[s.id];
+                    return (
+                      <tr key={s.id}>
+                        <td>{s.name}</td>
+                        <td>{s.market ?? '—'}</td>
+                        <td className="mono">{s.instrument ?? '—'}</td>
+                        <td className="mono" style={{ color: 'var(--cyan)' }}>
+                          {meta?.timeframe ?? s.period?.timeframe ?? t('easy.marketInDetails')}
+                        </td>
+                        <td className="mono" style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                          {meta?.setup.symbols ?? s.instrument ?? '—'}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
