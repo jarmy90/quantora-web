@@ -1,0 +1,23 @@
+# Quantora MT5
+
+> Transparent marketplace and evaluation platform for MetaTrader 5 (MT5) Expert Advisors (trading bots). Visual clarity inspired by TradingView scripts; licensing, risk guardrails and checkout structure inspired by MQL5 Market.
+
+## Key Pages
+- Home: https://www.quantoramt5.com/
+- Strategy Catalog (filters, comparison table, 3-year Research Lab): https://www.quantoramt5.com/strategies
+- How to Install an EA in MT5 (3 steps + symbol suffixes): https://www.quantoramt5.com/how-to-install
+- Submit Your EA (third-party developers, 20% marketplace commission): https://www.quantoramt5.com/submit-ea
+
+## Published Strategies (Historical Backtests)
+- First Triangle Gold Adaptive (`XAUUSD`, `M15`): triangle breakout, hard SL 55 pts, adaptive trailing (+60/25 pts). 203 closed trades, PF 1.90, IS PF 2.05 vs OOS PF 1.72, 11/14 positive months. Results in points (gross, excl. broker costs).
+- First Triangle Adaptive (`USTEC`, `M30`): triangle breakout, hard SL 200 pts, adaptive giveback trailing. 145 closed trades, PF 1.26, net of $1.20/trade commission. IS PF 1.24 vs OOS PF 1.27.
+- StochExtreme Adaptive (`USTEC`, `M30 / M3`): intraday stochastic mean reversion, 100-pt stop. 421 trades, PF 1.15 gross. Explicitly flagged for OOS degradation (OOS PF 1.03, Window 3 PF 0.95).
+
+## 3-Year Research Lab (Not listed for sale yet — 2023-2026 real ticks)
+- Sosnoff VolCrush (`XAUUSD`): volatility-crush mean reversion. DEV PF 2.76, HOLD PF 2.92 net of Raw $0.07/oz commission.
+- BTC Canal M5 (`BTCUSD`, M5, Cap 4 Martingale): flagged high risk (worst sequence -15.5R).
+
+## Evaluation & Risk Standards
+- 3-step validation goal: (1) 3-year real-tick history, (2) 60/40 In-Sample vs Out-of-Sample, (3) 3-window Walk-Forward.
+- Always discloses trading cost inclusion/exclusion, Hard SL, Grid/Martingale status, and separates Backtest != Demo != Live.
+- Past performance does not guarantee future results. Not financial advice.

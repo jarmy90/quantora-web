@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { publicStrategies } from '../catalog';
 import { EquitySpark, PublicStrategyCard } from '../components/PublicStrategyCard';
 import { STRATEGY_META } from '../data/strategyMeta';

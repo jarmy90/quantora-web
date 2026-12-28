@@ -11,6 +11,7 @@ import {
 import { getCommercialCatalog } from '../commercial/server';
 import { CheckoutCtas } from '../components/CheckoutCtas';
 import { InteractiveEquityDrawdownChart, ValidationPanel } from '../components/AnalyticsCharts';
+import { StrategySchematic } from '../components/StrategySchematic';
 import {
   fmtNum,
   fmtNumDec,
@@ -216,6 +217,8 @@ function RealDetail({ s }: { s: PublicStrategy }) {
                   ))}
                 </section>
 
+                <StrategySchematic strategyId={s.id} lang={lang} />
+
                 <section className="card" style={{ marginTop: 14 }}>
                   <div className="eyebrow" style={{ marginBottom: 10 }}>
                     {lang === 'es' ? 'Limitaciones y transparencia' : 'Limitations & disclosure'}
@@ -256,7 +259,8 @@ function RealDetail({ s }: { s: PublicStrategy }) {
 
             {tab === 'rules' && (
               <section className="card">
-                <div className="eyebrow" style={{ marginBottom: 10 }}>
+                <StrategySchematic strategyId={s.id} lang={lang} />
+                <div className="eyebrow" style={{ margin: '18px 0 10px' }}>
                   {lang === 'es' ? 'Cómo funciona (lenguaje claro)' : 'How it works (plain English)'}
                 </div>
                 <ul className="rule-list">

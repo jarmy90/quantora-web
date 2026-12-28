@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.quantoramt5.com/</loc></url>
-  <url><loc>https://www.quantoramt5.com/strategies</loc></url>
-  <url><loc>https://www.quantoramt5.com/how-to-install</loc></url>
-  <url><loc>https://www.quantoramt5.com/strategies/first-triangle-adaptive</loc></url>
-  <url><loc>https://www.quantoramt5.com/strategies/first-triangle-gold-adaptive</loc></url>
-  <url><loc>https://www.quantoramt5.com/strategies/stochextreme-adaptive</loc></url>
-  <url><loc>https://www.quantoramt5.com/login</loc></url>
-  <url><loc>https://www.quantoramt5.com/register</loc></url>
-  <url><loc>https://www.quantoramt5.com/forgot-password</loc></url>
-  <url><loc>https://www.quantoramt5.com/legal/terms</loc></url>
-  <url><loc>https://www.quantoramt5.com/legal/privacy</loc></url>
-  <url><loc>https://www.quantoramt5.com/legal/risk-disclosure</loc></url>
-  <url><loc>https://www.quantoramt5.com/legal/disclaimer</loc></url>
+  <url><loc>https://www.quantoramt5.com/</loc><lastmod>2026-12-28</lastmod><priority>1.0</priority></url>
+  <url><loc>https://www.quantoramt5.com/strategies</loc><lastmod>2026-12-28</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.quantoramt5.com/how-to-install</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.quantoramt5.com/submit-ea</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.quantoramt5.com/strategies/first-triangle-gold-adaptive</loc><lastmod>2026-12-28</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.quantoramt5.com/strategies/first-triangle-adaptive</loc><lastmod>2026-12-28</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.quantoramt5.com/strategies/stochextreme-adaptive</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.quantoramt5.com/legal/terms</loc><lastmod>2026-12-28</lastmod><priority>0.3</priority></url>
+  <url><loc>https://www.quantoramt5.com/legal/privacy</loc><lastmod>2026-12-28</lastmod><priority>0.3</priority></url>
+  <url><loc>https://www.quantoramt5.com/legal/risk-disclosure</loc><lastmod>2026-12-28</lastmod><priority>0.3</priority></url>
+  <url><loc>https://www.quantoramt5.com/legal/disclaimer</loc><lastmod>2026-12-28</lastmod><priority>0.3</priority></url>
 </urlset>

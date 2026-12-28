@@ -21,6 +21,7 @@ export function Footer() {
           <Link to="/strategies">{t('nav.strategies')}</Link>
           <Link to="/strategies">{t('home.compare')}</Link>
           <Link to="/how-to-install">{t('nav.install')}</Link>
+          <Link to="/submit-ea">Submit Your EA</Link>
           <Link to="/register">{t('nav.createAccount')}</Link>
         </div>
         <div className="footer-col">
@@ -37,7 +38,7 @@ export function Footer() {
         </div>
       </div>
       <div className="wrap footer-bar">
-        <span>© 2026 Quantora.io</span>
+        <span>© 2026 Quantora MT5</span>
         <span className="mono">{t('footer.rights')}</span>
       </div>
     </footer>

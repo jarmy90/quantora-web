@@ -70,6 +70,29 @@ function RootDocument({ children }: { children: ReactNode }) {
         <meta property="og:locale" content={ogLocale} />
         <meta property="og:locale:alternate" content={ogAlternateLocale} />
         <meta name="twitter:card" content="summary" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: "Quantora MT5",
+                  url: "https://www.quantoramt5.com/",
+                  description:
+                    "Transparent marketplace and evaluation platform for MetaTrader 5 Expert Advisors with IS/OOS/Walk-Forward validation.",
+                },
+                {
+                  "@type": "WebSite",
+                  name: "Quantora MT5",
+                  url: "https://www.quantoramt5.com/",
+                  inLanguage: ["en", "es"],
+                },
+              ],
+            }),
+          }}
+        />
         <HeadContent />
       </head>
       <body>
