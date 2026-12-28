@@ -125,7 +125,7 @@ export function StrategySchematic({
         />
         {/* Entry dot */}
         <circle cx="250" cy="107" r="6" fill="#4ade80" stroke="#080b10" strokeWidth="2" />
-        <text x="220" y="92" fontSize="10.5" fill="#4ade80" fontFamily="Manrope, sans-serif" fontWeight="700">
+        <text x="195" y="83" fontSize="10.5" fill="#4ade80" fontFamily="Manrope, sans-serif" fontWeight="700">
           1. {lang === 'es' ? 'Entrada ruptura' : 'Breakout entry'}
         </text>
         {/* Trail activation dot */}

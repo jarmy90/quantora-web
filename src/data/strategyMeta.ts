@@ -34,6 +34,8 @@ export type StrategyValidation = {
 };
 
 export type StrategyHumanMeta = {
+  coverImage: string;
+  category: 'breakout' | 'mean-reversion';
   timeframe: string;
   style: { en: string; es: string };
   riskLevel: 'low' | 'medium' | 'high';
@@ -64,6 +66,8 @@ export const VALIDATION_SPLITS = splitsRaw as Record<string, StrategyValidation>
 
 export const STRATEGY_META: Record<string, StrategyHumanMeta> = {
   'first-triangle-gold-adaptive': {
+    coverImage: '/images/ea-triangle-gold.jpg',
+    category: 'breakout',
     timeframe: 'M15',
     style: { en: 'Breakout · Adaptive Trailing', es: 'Ruptura · Trailing adaptativo' },
     riskLevel: 'medium',
@@ -126,8 +130,8 @@ export const STRATEGY_META: Record<string, StrategyHumanMeta> = {
       ],
     },
     validationNote: {
-      en: 'Even on the 1-year supplied curve, out-of-sample performance held up strongly (IS PF 2.05 vs OOS PF 1.72; all 3 walk-forward windows profitable at PF 1.82–1.95; 11 of 14 months positive). Next milestone: 3-year tick-by-tick re-test including Raw broker commissions.',
-      es: 'Incluso en el año suministrado, el tramo fuera de muestra (OOS) se sostuvo con solidez (IS PF 2,05 vs OOS PF 1,72; las 3 ventanas Walk-Forward positivas entre PF 1,82–1,95; 11 de 14 meses en positivo). Siguiente hito: re-test de 3 años tick a tick con comisiones Raw.',
+      en: 'Even on the 1-year supplied curve, out-of-sample performance held up strongly (IS PF 2.06 vs OOS PF 1.72; all 3 walk-forward windows profitable at PF 1.76–2.00; 11 of 14 months positive). Next milestone: 3-year tick-by-tick re-test including Raw broker commissions.',
+      es: 'Incluso en el año suministrado, el tramo fuera de muestra (OOS) se sostuvo con solidez (IS PF 2,06 vs OOS PF 1,72; las 3 ventanas Walk-Forward positivas entre PF 1,76–2,00; 11 de 14 meses en positivo). Siguiente hito: re-test de 3 años tick a tick con comisiones Raw.',
     },
     changelog: [
       {
@@ -142,6 +146,8 @@ export const STRATEGY_META: Record<string, StrategyHumanMeta> = {
   },
 
   'first-triangle-adaptive': {
+    coverImage: '/images/ea-triangle-ustec.jpg',
+    category: 'breakout',
     timeframe: 'M30',
     style: { en: 'Breakout · Index Momentum', es: 'Ruptura · Momentum en índice' },
     riskLevel: 'medium',
@@ -190,18 +196,18 @@ export const STRATEGY_META: Record<string, StrategyHumanMeta> = {
     plainLimitations: {
       en: [
         '1-year single-market sample (Aug 2025 – Aug 2026, 145 closed trades).',
-        'Historical drawdown reached $4,474.80 — conservative position sizing is essential.',
+        'Source max drawdown reached $4,474.80 (closed-trade equity DD: $4,151.50) — conservative position sizing is essential.',
         'Reconstructed from owner-supplied trade history; 3-year tick-by-tick reproduction is pending.',
       ],
       es: [
         'Muestra de 1 año en un solo mercado (ago 2025 – ago 2026, 145 operaciones cerradas).',
-        'Drawdown histórico de $4.474,80 — requiere gestión conservadora del lotaje.',
+        'Drawdown máximo en informe fuente de $4.474,80 (curva cerrada: $4.151,50) — requiere gestión conservadora del lotaje.',
         'Reconstruido sobre historial aportado; pendiente reproducción a 3 años tick a tick.',
       ],
     },
     validationNote: {
-      en: 'Remarkably stable between in-sample and out-of-sample (IS PF 1.24 vs OOS PF 1.27), with all 3 walk-forward windows positive (PF 1.29, 1.10, 1.37) and 9 of 13 months profitable. Modest edge means discipline on broker costs matters.',
-      es: 'Muy estable entre dentro y fuera de muestra (IS PF 1,24 vs OOS PF 1,27), con las 3 ventanas Walk-Forward en positivo (PF 1,29 · 1,10 · 1,37) y 9 de 13 meses rentables. Al ser un edge moderado, cuidar spread y costes es clave.',
+      en: 'Remarkably stable between in-sample and out-of-sample (IS PF 1.25 vs OOS PF 1.27), with all 3 walk-forward windows positive (PF 1.28, 1.10, 1.39) and 9 of 13 months profitable. Modest edge means discipline on broker costs matters.',
+      es: 'Muy estable entre dentro y fuera de muestra (IS PF 1,25 vs OOS PF 1,27), con las 3 ventanas Walk-Forward en positivo (PF 1,28 · 1,10 · 1,39) y 9 de 13 meses rentables. Al ser un edge moderado, cuidar spread y costes es clave.',
     },
     changelog: [
       {
@@ -216,6 +222,8 @@ export const STRATEGY_META: Record<string, StrategyHumanMeta> = {
   },
 
   'stochextreme-adaptive': {
+    coverImage: '/images/ea-stochextreme.jpg',
+    category: 'mean-reversion',
     timeframe: 'M30 / M3',
     style: { en: 'Mean Reversion · Intraday', es: 'Reversión · Intradía' },
     riskLevel: 'high',
@@ -277,8 +285,8 @@ export const STRATEGY_META: Record<string, StrategyHumanMeta> = {
       ],
     },
     validationNote: {
-      en: 'Honest warning: while In-Sample looked solid (PF 1.30), Out-of-Sample weakened sharply (PF 1.03) and Window 3 lost -$699 (PF 0.95). Only recommended for testing in demo while undergoing 3-year re-optimization.',
-      es: 'Aviso honesto: mientras dentro de muestra rindió bien (PF 1,30), fuera de muestra cayó a PF 1,03 y la ventana 3 perdió -$699 (PF 0,95). Solo recomendable para pruebas en demo mientras se re-evalúa a 3 años.',
+      en: 'Honest warning: trade-level PF is 1.15 before costs. On the daily mark-to-market curve (353 intervals), In-Sample showed PF 1.27 while Out-of-Sample weakened to PF 1.06 and Window 3 lost -$699 (PF 0.95). Recommended only for demo evaluation.',
+      es: 'Aviso honesto: el PF por operación es 1,15 antes de costes. Sobre la curva diaria mark-to-market (353 tramos), In-Sample dio PF 1,27 mientras Out-of-Sample bajó a PF 1,06 y la ventana 3 perdió -$699 (PF 0,95). Solo recomendable para pruebas en demo.',
     },
     changelog: [
       {
@@ -307,34 +315,48 @@ export const BUYOUT_PRICE_EUR = 349;
 export const RESEARCH_LAB_PIPELINE = [
   {
     id: 'xau-volcrush-nom1',
-    name: 'Sosnoff VolCrush (XAUUSD)',
+    coverImage: '/images/ea-volcrush-xau.jpg',
+    category: 'mean-reversion' as const,
+    instrument: 'XAUUSD',
+    timeframe: 'Ticks 3Y',
+    name: 'VolCrush XAUUSD (Lab)',
     market: 'Gold · XAUUSD',
-    period: '2023-07 → 2026-11 (3Y+ real ticks)',
+    period: { en: '2023-07 → 2026-11 (3Y+ real ticks)', es: '2023-07 → 2026-11 (3+ años, ticks reales)' },
     devPf: '2.76',
     holdPf: '2.92',
+    fwdPf: '2.44',
+    monthsPos: '26/34',
     trades: '142 (DEV+HOLD)',
-    costs: 'Raw $0.07/oz + real spread',
+    costs: { en: 'Raw $0.07/oz + real spread', es: 'Com. Raw $0.07/oz + spread real' },
     risk: 'medium' as const,
+    noMartingale: true,
     tag: { en: 'No Grid · No Martingale', es: 'Sin Grid · Sin Martingala' },
     summary: {
-      en: 'Mean-reversion on volatility crush after panic drops in Gold — stayed PF 2.92 even during Gold’s -7% 2026 crash.',
-      es: 'Reversión tras caídas de pánico y desplome de volatilidad en oro — sostuvo PF 2,92 incluso durante la caída de 2026.',
+      en: 'Mean-reversion on volatility crush after panic drops in Gold — held PF 2.92 (HOLD, t=2.61) and 26/34 positive months net of Raw commissions.',
+      es: 'Reversión tras caídas de pánico y desplome de volatilidad en oro — sostuvo PF 2,92 (HOLD, t=2,61) y 26/34 meses positivos neto de comisión Raw.',
     },
   },
   {
     id: 'btc-canal-m5-cap4',
+    coverImage: '/images/ea-btc-canal.jpg',
+    category: 'mean-reversion' as const,
+    instrument: 'BTCUSD',
+    timeframe: 'M5',
     name: 'BTC Canal M5 (Cap 4)',
     market: 'Crypto · BTCUSD M5',
-    period: '2023-11 → 2026-12 (3Y real ticks)',
+    period: { en: '2023-11 → 2026-12 (302.7M ticks)', es: '2023-11 → 2026-12 (302.7M ticks)' },
     devPf: '1.23',
     holdPf: '5.93',
+    fwdPf: '3/3 wins',
+    monthsPos: '—',
     trades: '188 sequences',
-    costs: 'Real bid/ask spread',
+    costs: { en: 'Real bid/ask spread', es: 'Spread real bid/ask' },
     risk: 'high' as const,
+    noMartingale: false,
     tag: { en: '⚠️ Martingale (Cap 4 · Max -15.5R)', es: '⚠️ Martingala (Tope 4 · Peor -15,5R)' },
     summary: {
-      en: 'Channel reversal with capped 4-leg martingale (1+2+4+8). High 94.7% win rate comes with large tail losses — clearly labeled.',
-      es: 'Reversión en canal con martingala limitada a 4 patas (1+2+4+8). Alto acierto (94,7%) a cambio de pérdidas extremas ocasionales.',
+      en: 'Channel reversal with capped 4-leg martingale (1+2+4+8). High 94.7% win rate carries large tail losses (worst -15.51R) — labeled upfront.',
+      es: 'Reversión en canal con martingala limitada a 4 patas (1+2+4+8). Acierto del 94,7% a cambio de pérdidas extremas (peor -15,51R) — etiquetado claramente.',
     },
   },
 ];

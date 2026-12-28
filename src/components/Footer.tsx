@@ -1,4 +1,4 @@
-﻿import { Link } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { Logo } from './Logo';
 import { t } from '../i18n';
 
@@ -7,7 +7,10 @@ import { t } from '../i18n';
  * account routes, and legal disclaimers. Keeps risk disclosures and clear
  * non-financial advice notices visible on every page.
  */
+import { getActiveLocale, toTag } from '../i18n/locale';
+
 export function Footer() {
+  const lang = toTag(getActiveLocale()) === 'es' ? 'es' : 'en';
   return (
     <footer className="site-footer">
       <div className="wrap footer-grid">
@@ -21,7 +24,7 @@ export function Footer() {
           <Link to="/strategies">{t('nav.strategies')}</Link>
           <Link to="/strategies">{t('home.compare')}</Link>
           <Link to="/how-to-install">{t('nav.install')}</Link>
-          <Link to="/submit-ea">Submit Your EA</Link>
+          <Link to="/submit-ea">{lang === 'es' ? 'Publicar mi EA (80/20)' : 'Submit Your EA (80/20)'}</Link>
           <Link to="/register">{t('nav.createAccount')}</Link>
         </div>
         <div className="footer-col">

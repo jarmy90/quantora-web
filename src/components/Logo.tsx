@@ -18,7 +18,7 @@ export function Logo({ to = '/', size = 'md' }: { to?: string; size?: 'md' | 'lg
               <stop offset="1" stopColor="#72d9ff" />
             </linearGradient>
           </defs>
-          <rect x="2" y="2" width="24" height="24" rx="7" fill={`url(#${grad})`} />
+                  <rect x="2" y="2" width="24" height="24" rx="7" fill={`url(#${grad})`} />
           <path
             d="M6 17.5 L10.5 11.5 L13.5 14.5 L21.5 7"
             stroke="#0a1017"

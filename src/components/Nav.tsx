@@ -66,9 +66,11 @@ export function Nav({ extra }: { extra?: ReactNode }) {
             <Link to="/strategies" className={currentPath.startsWith('/strategies') ? 'active' : ''}>
               {t('nav.strategies')}
             </Link>
-            <a href="/#compare">{t('nav.howItWorks')}</a>
             <Link to="/how-to-install" className={currentPath === '/how-to-install' ? 'active' : ''}>
               {t('nav.install')}
+            </Link>
+            <Link to="/submit-ea" className={currentPath === '/submit-ea' ? 'active' : ''}>
+              {getActiveLocale() === 'es-ES' ? 'Publicar EA' : 'Developers'}
             </Link>
             {extra}
           </div>
@@ -88,8 +90,8 @@ export function Nav({ extra }: { extra?: ReactNode }) {
                 <Link to="/login" className="btn nav-signin-btn">
                   {t('nav.signIn')}
                 </Link>
-                <Link className="btn primary nav-explore" to="/register">
-                  {t('nav.createAccount')}
+                <Link className="btn mql-add-btn nav-explore" to="/submit-ea">
+                  + {getActiveLocale() === 'es-ES' ? 'Subir EA' : 'Add EA'}
                 </Link>
               </>
             )}
@@ -225,8 +227,8 @@ function MobileMenu({
         >
           <Link to="/">{t('nav.home')}</Link>
           <Link to="/strategies">{t('nav.strategies')}</Link>
-          <a href="/#compare">{t('nav.howItWorks')}</a>
           <Link to="/how-to-install">{t('nav.install')}</Link>
+          <Link to="/submit-ea">{getActiveLocale() === 'es-ES' ? 'Publicar EA' : 'Submit Your EA'}</Link>
           {auth === 'user' ? (
             <>
               <Link to="/account">{t('nav.myAccount')}</Link>

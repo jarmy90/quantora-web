@@ -29,10 +29,10 @@ import { Footer } from '../components/Footer';
 import { EasyStartSteps } from '../components/EasyStartSteps';
 import '../styles/app.css';
 
-const LIME = '#c9ff5a';
-const RED = '#ff7185';
-const GREEN = '#4ade80';
-const AMBER = '#e0a860';
+const LIME = '#0d8a3f';
+const RED = '#dc2626';
+const GREEN = '#0d8a3f';
+const AMBER = '#b45309';
 
 type TabId = 'overview' | 'equity' | 'validation' | 'rules' | 'changelog';
 
@@ -134,32 +134,41 @@ function RealDetail({ s }: { s: PublicStrategy }) {
         </div>
 
         <section className="detail-hero" style={{ paddingTop: 18, paddingBottom: 14 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
-            <span className="badge published">{s.market ?? s.instrument}</span>
-            {meta?.timeframe && <span className="tf-chip">{meta.timeframe}</span>}
-            {meta && <span className={`risk-pill ${riskClass}`}>{meta.riskLabel[lang]}</span>}
-            {meta?.guardrails.hardSl && <span className="risk-pill safe">Hard SL</span>}
-            {meta?.guardrails.noMartingale && (
-              <span className="risk-pill muted">{lang === 'es' ? 'Sin grid / martingala' : 'No grid / martingale'}</span>
+          <div className="mql-detail-head">
+            {meta?.coverImage && (
+              <div className="mql-detail-cover">
+                <img src={meta.coverImage} alt={`${s.name} cover`} />
+              </div>
             )}
-            {meta && (
-              <span className={`risk-pill ${meta.guardrails.costsIncluded ? 'safe' : 'medium'}`}>
-                {meta.guardrails.costsBadge[lang]}
-              </span>
-            )}
-          </div>
-          <h1 style={{ fontSize: 'clamp(32px,4.5vw,50px)', letterSpacing: '-.05em', margin: '0 0 8px' }}>
-            {s.name}
-          </h1>
-          <p className="muted" style={{ maxWidth: 820, fontSize: 15, lineHeight: 1.7, margin: 0 }}>
-            {meta ? meta.description[lang] : s.description?.replaceAll('\\u2019', '’')}
-          </p>
-          {s.period && (
-            <div className="mono" style={{ fontSize: 11.5, color: '#7c8a99', marginTop: 10 }}>
-              {s.instrument} · {fmtPeriod(s.period.start, s.period.end)}
-              {s.version ? ` · v${s.version}` : ''}
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
+                <span className="badge published">{s.market ?? s.instrument}</span>
+                {meta?.timeframe && <span className="tf-chip">{meta.timeframe}</span>}
+                {meta && <span className={`risk-pill ${riskClass}`}>{meta.riskLabel[lang]}</span>}
+                {meta?.guardrails.hardSl && <span className="risk-pill safe">Hard SL</span>}
+                {meta?.guardrails.noMartingale && (
+                  <span className="risk-pill muted">{lang === 'es' ? 'Sin grid / martingala' : 'No grid / martingale'}</span>
+                )}
+                {meta && (
+                  <span className={`risk-pill ${meta.guardrails.costsIncluded ? 'safe' : 'medium'}`}>
+                    {meta.guardrails.costsBadge[lang]}
+                  </span>
+                )}
+              </div>
+              <h1 style={{ fontSize: 'clamp(28px,4vw,44px)', letterSpacing: '-.04em', margin: '0 0 8px' }}>
+                {s.name}
+              </h1>
+              <p className="muted" style={{ maxWidth: 780, fontSize: 14.5, lineHeight: 1.65, margin: 0 }}>
+                {meta ? meta.description[lang] : s.description?.replaceAll('\\u2019', '’')}
+              </p>
+              {s.period && (
+                <div className="mono" style={{ fontSize: 11.5, color: '#64748b', marginTop: 10 }}>
+                  {s.instrument} · {fmtPeriod(s.period.start, s.period.end)}
+                  {s.version ? ` · v${s.version}` : ''}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </section>
 
         {/* Compact honest Demo Monitoring strip (replaces 7 empty boxes) */}

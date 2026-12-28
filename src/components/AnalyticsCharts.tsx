@@ -7,11 +7,11 @@ import type { EquityPoint } from '../domain/types';
 import type { StrategyValidation } from '../data/strategyMeta';
 import { fmtDate, fmtNum, fmtPct, fmtPoints, fmtSignedPoints, fmtSignedUsd, fmtUsd } from '../format';
 
-const CYAN = '#72d9ff';
-const LIME = '#c9ff5a';
-const RED = '#ff7185';
-const GREEN = '#4ade80';
-const AMBER = '#e0a860';
+const CYAN = '#0284c7';
+const LIME = '#0d8a3f';
+const RED = '#dc2626';
+const GREEN = '#0d8a3f';
+const AMBER = '#b45309';
 
 function fmtVal(v: number, unit: 'usd' | 'points', signed = false): string {
   if (unit === 'points') return signed ? fmtSignedPoints(v) : fmtPoints(v);
@@ -134,8 +134,8 @@ export function InteractiveEquityDrawdownChart({
           const y = yEq(val);
           return (
             <g key={t}>
-              <line x1={PAD_L} x2={W - PAD_R} y1={y} y2={y} stroke="#ffffff10" strokeDasharray="3 4" />
-              <text x={PAD_L - 8} y={y + 4} textAnchor="end" fontSize="10" fill="#7c8a99" fontFamily="DM Mono, monospace">
+              <line x1={PAD_L} x2={W - PAD_R} y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="3 4" />
+              <text x={PAD_L - 8} y={y + 4} textAnchor="end" fontSize="10" fill="#64748b" fontFamily="DM Mono, monospace">
                 {fmtAxis(val)}
               </text>
             </g>
@@ -145,8 +145,8 @@ export function InteractiveEquityDrawdownChart({
         <polyline fill="none" stroke={CYAN} strokeWidth="2.1" points={eqLine} strokeLinejoin="round" />
         {activeIdx !== null && (
           <>
-            <line x1={xAt(activeIdx)} x2={xAt(activeIdx)} y1={PAD_T} y2={H_EQ - 12} stroke="#ffffff40" strokeDasharray="3 3" />
-            <circle cx={xAt(activeIdx)} cy={yEq(mode === 'abs' ? active.equity : active.eqPct)} r="4.5" fill={LIME} stroke="#080b10" strokeWidth="2" />
+            <line x1={xAt(activeIdx)} x2={xAt(activeIdx)} y1={PAD_T} y2={H_EQ - 12} stroke="#94a3b8" strokeDasharray="3 3" />
+            <circle cx={xAt(activeIdx)} cy={yEq(mode === 'abs' ? active.equity : active.eqPct)} r="4.5" fill={LIME} stroke="#ffffff" strokeWidth="2" />
           </>
         )}
       </svg>
@@ -166,8 +166,8 @@ export function InteractiveEquityDrawdownChart({
             <stop offset="100%" stopColor={RED} stopOpacity="0.34" />
           </linearGradient>
         </defs>
-        <line x1={PAD_L} x2={W - PAD_R} y1={6} y2={6} stroke="#ffffff14" />
-        <text x={PAD_L - 8} y={10} textAnchor="end" fontSize="9.5" fill="#7c8a99" fontFamily="DM Mono, monospace">
+        <line x1={PAD_L} x2={W - PAD_R} y1={6} y2={6} stroke="#cbd5e1" />
+        <text x={PAD_L - 8} y={10} textAnchor="end" fontSize="9.5" fill="#64748b" fontFamily="DM Mono, monospace">
           0
         </text>
         <text x={PAD_L - 8} y={H_DD - 4} textAnchor="end" fontSize="9.5" fill={RED} fontFamily="DM Mono, monospace">
@@ -176,16 +176,16 @@ export function InteractiveEquityDrawdownChart({
         <polygon fill="url(#tvDdFill)" points={`${xAt(0).toFixed(1)},6 ${ddLine} ${xAt(enriched.length - 1).toFixed(1)},6`} />
         <polyline fill="none" stroke={RED} strokeWidth="1.4" points={ddLine} />
         {activeIdx !== null && (
-          <line x1={xAt(activeIdx)} x2={xAt(activeIdx)} y1={6} y2={H_DD - 4} stroke="#ffffff35" strokeDasharray="3 3" />
+          <line x1={xAt(activeIdx)} x2={xAt(activeIdx)} y1={6} y2={H_DD - 4} stroke="#94a3b8" strokeDasharray="3 3" />
         )}
         {/* X-axis dates */}
-        <text x={PAD_L} y={H_DD + 14} textAnchor="start" fontSize="10" fill="#7c8a99" fontFamily="DM Mono, monospace">
+        <text x={PAD_L} y={H_DD + 14} textAnchor="start" fontSize="10" fill="#64748b" fontFamily="DM Mono, monospace">
           {fmtDate(enriched[0].timestamp)}
         </text>
-        <text x={xAt(midIdx)} y={H_DD + 14} textAnchor="middle" fontSize="10" fill="#7c8a99" fontFamily="DM Mono, monospace">
+        <text x={xAt(midIdx)} y={H_DD + 14} textAnchor="middle" fontSize="10" fill="#64748b" fontFamily="DM Mono, monospace">
           {fmtDate(enriched[midIdx].timestamp)}
         </text>
-        <text x={W - PAD_R} y={H_DD + 14} textAnchor="end" fontSize="10" fill="#7c8a99" fontFamily="DM Mono, monospace">
+        <text x={W - PAD_R} y={H_DD + 14} textAnchor="end" fontSize="10" fill="#64748b" fontFamily="DM Mono, monospace">
           {fmtDate(enriched[enriched.length - 1].timestamp)}
         </text>
       </svg>
@@ -214,7 +214,7 @@ export function ValidationPanel({
       <div className="val-callout">
         <div>
           <span className="eyebrow">{lang === 'es' ? 'Transparencia de validación' : 'Validation transparency'}</span>
-          <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.65, color: '#d7e0ea' }}>{note}</p>
+          <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.65, color: '#334155' }}>{note}</p>
         </div>
         <span className={`risk-pill ${oosHeldUp ? 'safe' : 'warn'}`}>
           {oosHeldUp
