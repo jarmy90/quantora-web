@@ -311,52 +311,349 @@ export const RENTAL_TIERS = [
 
 export const BUYOUT_PRICE_EUR = 349;
 
-/** Verified 3-year local tick-level candidates in Research Lab (NOT live products yet). */
-export const RESEARCH_LAB_PIPELINE = [
+/** Verified 3-year local tick-level candidates & audited rejections in Research Lab (NOT live products yet). */
+export type LabStatus = 'verified' | 'caution' | 'rejected';
+
+export type ResearchLabItem = {
+  id: string;
+  coverImage: string;
+  chartImage: string;
+  hasCurve: boolean;
+  category: 'breakout' | 'mean-reversion';
+  instrument: string;
+  timeframe: string;
+  status: LabStatus;
+  statusLabel: { en: string; es: string };
+  name: string;
+  market: string;
+  period: { en: string; es: string };
+  devPf: string;
+  holdPf: string;
+  fwdPf: string;
+  monthsPos: string;
+  trades: string;
+  costs: { en: string; es: string };
+  risk: 'low' | 'medium' | 'high';
+  noMartingale: boolean;
+  tag: { en: string; es: string };
+  summary: { en: string; es: string };
+  verdict: { en: string; es: string };
+  rules: { en: string[]; es: string[] };
+  risks: { en: string[]; es: string[] };
+  metricsTable: { label: { en: string; es: string }; dev: string; hold: string; fwd: string }[];
+  eaBinary?: string;
+};
+
+export const RESEARCH_LAB_PIPELINE: ResearchLabItem[] = [
   {
     id: 'xau-volcrush-nom1',
     coverImage: '/images/ea-volcrush-xau.jpg',
-    category: 'mean-reversion' as const,
+    chartImage: '/images/charts/chart-volcrush-xau.png',
+    hasCurve: false,
+    category: 'mean-reversion',
     instrument: 'XAUUSD',
     timeframe: 'Ticks 3Y',
-    name: 'VolCrush XAUUSD (Lab)',
+    status: 'verified',
+    statusLabel: { en: 'Top 3Y Candidate', es: 'Top Candidato 3A' },
+    name: 'VolCrush XAUUSD (Sosnoff)',
     market: 'Gold · XAUUSD',
-    period: { en: '2023-07 → 2026-11 (3Y+ real ticks)', es: '2023-07 → 2026-11 (3+ años, ticks reales)' },
+    period: { en: '2023-07 → 2026-11 (168.7M ticks)', es: '2023-07 → 2026-11 (168.7M ticks)' },
     devPf: '2.76',
     holdPf: '2.92',
     fwdPf: '2.44',
     monthsPos: '26/34',
     trades: '142 (DEV+HOLD)',
     costs: { en: 'Raw $0.07/oz + real spread', es: 'Com. Raw $0.07/oz + spread real' },
-    risk: 'medium' as const,
+    risk: 'medium',
     noMartingale: true,
+    eaBinary: 'Sosnoff_VolSurface_EA.ex5',
     tag: { en: 'No Grid · No Martingale', es: 'Sin Grid · Sin Martingala' },
     summary: {
-      en: 'Mean-reversion on volatility crush after panic drops in Gold — held PF 2.92 (HOLD, t=2.61) and 26/34 positive months net of Raw commissions.',
-      es: 'Reversión tras caídas de pánico y desplome de volatilidad en oro — sostuvo PF 2,92 (HOLD, t=2,61) y 26/34 meses positivos neto de comisión Raw.',
+      en: 'Mean-reversion on volatility crush after panic drops in Gold — held PF 2.92 (HOLD, t=2.61) during Gold’s -7% 2026 crash, net of Raw commissions.',
+      es: 'Reversión tras caídas de pánico y desplome de volatilidad en oro — sostuvo PF 2,92 (HOLD, t=2,61) en el crash del -7% de 2026, neto de comisión Raw.',
     },
+    verdict: {
+      en: 'Strongest validated edge in the entire 5-market research lab. All 27 plateau cells stayed profitable across both DEV and HOLD with zero indicators.',
+      es: 'El edge más sólido de toda la investigación en 5 mercados. Las 27 celdas de la meseta fueron rentables en DEV y HOLD sin un solo indicador técnico.',
+    },
+    rules: {
+      en: [
+        'Regime: RVR_60 ≥ 75 (high realized volatility vs same hour over prior 40 days).',
+        'Entry: Long after a 60-minute panic drop ≤ −2.5 × σ60 (excludes rollover & 15–17h US macro in noM1).',
+        'Vol-Crush Exit: Closes when rv_5m / rv_60m ≤ 0.75 (median hold 7–8 min) or TP at 50% rebound.',
+        'Protection: 4σ catastrophic hard stop on broker server; zero grid, zero martingale.',
+      ],
+      es: [
+        'Régimen: RVR_60 ≥ 75 (volatilidad realizada alta frente a la misma hora de los 40 días previos).',
+        'Entrada: Largo tras caída de pánico de 60 min ≤ −2,5 × σ60 (evita rollover y macro EE. UU. 15–17h en noM1).',
+        'Salida Vol-Crush: Cierra al caer rv_5m / rv_60m ≤ 0,75 (mediana 7–8 min) o TP al 50% del rebote.',
+        'Protección: Stop catastrófico 4σ en servidor; sin grid ni martingala.',
+      ],
+    },
+    risks: {
+      en: [
+        'Ultra-short hold times (median 7–8 min) require VPS near broker LD4 — manual execution is impractical.',
+        'Forward sample covers only 1 week (7 trades, PF 2.44); 60–90 days of micro/demo forward required before scaling.',
+      ],
+      es: [
+        'Duración mediana muy corta (7–8 min): requiere VPS cercano al bróker LD4, inviable a mano.',
+        'El tramo forward solo cubre 1 semana (7 ops, PF 2,44); requiere 60–90 días en demo/micro antes de escalar.',
+      ],
+    },
+    metricsTable: [
+      { label: { en: 'Trades', es: 'Operaciones' }, dev: '99', hold: '43', fwd: '7' },
+      { label: { en: 'Win Rate', es: 'Acierto' }, dev: '67.7%', hold: '65.1%', fwd: '71.4%' },
+      { label: { en: 'Profit Factor (net $0.07/oz)', es: 'Profit Factor (neto $0.07/oz)' }, dev: '2.76', hold: '2.92', fwd: '2.44' },
+      { label: { en: 'Total Return (R)', es: 'Retorno total (R)' }, dev: '+13.43R', hold: '+6.78R', fwd: '+0.95R' },
+      { label: { en: 'Max Drawdown (R)', es: 'Drawdown máx. (R)' }, dev: '1.79R', hold: '1.31R', fwd: '0.66R' },
+      { label: { en: 't-statistic', es: 'Estadístico t' }, dev: '3.78', hold: '2.61', fwd: '0.93' },
+    ],
+  },
+  {
+    id: 'xau-canal-m3',
+    coverImage: '/images/ea-xau-canal.jpg',
+    chartImage: '/images/charts/chart-xau-canal.png',
+    hasCurve: false,
+    category: 'mean-reversion',
+    instrument: 'XAUUSD',
+    timeframe: 'M3 / M5',
+    status: 'verified',
+    statusLabel: { en: '3Y Low-Lot Tested', es: 'Test 3A Lote Bajo' },
+    name: 'Gold Canal M3 (Linear / Mart3)',
+    market: 'Gold · XAUUSD',
+    period: { en: '2023-07 → 2026-11 (3Y+ real data)', es: '2023-07 → 2026-11 (3+ años reales)' },
+    devPf: '1.65',
+    holdPf: '2.47',
+    fwdPf: '0 caps',
+    monthsPos: '—',
+    trades: '339 (Linear L144)',
+    costs: { en: 'Linear 0.01/0.02/0.03 · Mart3 0.04', es: 'Lineal 0.01/0.02/0.03 · Mart3 0.04' },
+    risk: 'medium',
+    noMartingale: false,
+    tag: { en: 'Linear 0.03 or Mart3 · 0 Caps', es: 'Lineal 0.03 o Mart3 · 0 Topes' },
+    summary: {
+      en: 'Gold channel reversal with controlled 3-step recovery. Linear 0.01/0.02/0.03 delivered DEV PF 1.65 & HOLD PF 2.47 with zero caps hit in 3 years.',
+      es: 'Reversión en canal de oro con recuperación controlada en 3 pasos. La variante lineal 0.01/0.02/0.03 logró DEV PF 1,65 y HOLD PF 2,47 sin tocar tope en 3 años.',
+    },
+    verdict: {
+      en: 'Promising Gold channel variants (linear 0.03 & Mart3 L72 max 0.04 lot). Needs standalone trade-by-trade tick CSV export & MT5 Strategy Tester package before live listing.',
+      es: 'Variantes muy sólidas en oro (lineal 0,03 y Mart3 L72 máx. 0,04 lotes). Falta exportar curva operación a operación tick a tick y empaquetado MT5 final.',
+    },
+    rules: {
+      en: [
+        'Channel: Dynamic L144 (or fast L72) Gold price channel with slope/H4 trend alignment.',
+        'Linear Mode (safest): Steps 0.01 → 0.02 → 0.03 lots (DEV PF 1.65, HOLD PF 2.47, DD €463).',
+        'Mart3 L72 Mode (higher freq.): Max 0.04 lots (DEV PF 2.20, HOLD PF 2.00, DD €921, 0 caps).',
+        'Strict hard leg cap — zero unlimited martingale.',
+      ],
+      es: [
+        'Canal: Canal dinámico L144 (o rápido L72) en oro alineado con pendiente/tendencia H4.',
+        'Modo Lineal (más seguro): Escalado 0,01 → 0,02 → 0,03 lotes (DEV PF 1,65, HOLD PF 2,47, DD €463).',
+        'Modo Mart3 L72 (más ops): Máx. 0,04 lotes (DEV PF 2,20, HOLD PF 2,00, DD €921, 0 topes).',
+        'Tope estricto de patas — sin martingala ilimitada.',
+      ],
+    },
+    risks: {
+      en: [
+        'Multi-leg recovery strategies amplify drawdown during extreme trend breakouts (L72 Mart4 hit 3–5 caps in HOLD).',
+        'Current results come from study CSVs; standalone real-tick MT5 EA audit is required prior to sale.',
+      ],
+      es: [
+        'Las recuperaciones multi-pata amplifican el drawdown en rupturas extremas (L72 Mart4 tocó 3–5 topes en HOLD).',
+        'Datos actuales procedentes de CSV de estudio; requiere auditoría EA tick a tick en MT5 antes de vender.',
+      ],
+    },
+    metricsTable: [
+      { label: { en: 'Linear L144 · Trades', es: 'Lineal L144 · Ops' }, dev: '210', hold: '129', fwd: '0 caps' },
+      { label: { en: 'Linear L144 · PF', es: 'Lineal L144 · PF' }, dev: '1.65', hold: '2.47', fwd: '—' },
+      { label: { en: 'Linear L144 · PnL / DD', es: 'Lineal L144 · PnL / DD' }, dev: '+€1,177 / €310', hold: '+€2,981 / €463', fwd: '—' },
+      { label: { en: 'L72 Mart3 (0.04) · PF', es: 'L72 Mart3 (0.04) · PF' }, dev: '2.20', hold: '2.00', fwd: '0 caps' },
+      { label: { en: 'L72 Mart3 (0.04) · Win Rate', es: 'L72 Mart3 (0.04) · Acierto' }, dev: '88.3%', hold: '88.8%', fwd: '—' },
+      { label: { en: 'L72 Mart3 · PnL / DD', es: 'L72 Mart3 · PnL / DD' }, dev: '+€2,429 / €214', hold: '+€3,844 / €921', fwd: '—' },
+    ],
+  },
+  {
+    id: 'micro-ny-open-ustec',
+    coverImage: '/images/ea-micro-ny.jpg',
+    chartImage: '/images/charts/chart-micro-ny.png',
+    hasCurve: true,
+    category: 'breakout',
+    instrument: 'USTEC',
+    timeframe: 'M5 / M1',
+    status: 'caution',
+    statusLabel: { en: 'Research · Weak FWD', es: 'Lab · FWD Débil' },
+    name: 'NY Open Micro (USTEC)',
+    market: 'Nasdaq-100 · USTEC',
+    period: { en: '2023-11 → 2026-12 (265.2M ticks)', es: '2023-11 → 2026-12 (265.2M ticks)' },
+    devPf: '1.37',
+    holdPf: '1.55',
+    fwdPf: '0.22',
+    monthsPos: '24/37',
+    trades: '466 (DEV+HOLD)',
+    costs: { en: 'Real bid/ask spread (M1 ticks)', es: 'Spread real bid/ask (ticks M1)' },
+    risk: 'medium',
+    noMartingale: true,
+    tag: { en: 'No Martingale · FWD Warning', es: 'Sin Martingala · Aviso FWD' },
+    summary: {
+      en: '5-minute NY cash open breakout (16:30 server) with tight SL & 60m time exit. Strong 3Y curve (+5,137 pts, t=3.06), but recent 12-trade FWD failed.',
+      es: 'Ruptura de los primeros 5 min de apertura NY (16:30 servidor) con SL ajustado y salida 60 min. Fuerte curva 3A (+5.137 pts, t=3,06), pero FWD reciente falló.',
+    },
+    verdict: {
+      en: 'Honest status: solid 3-year statistical curve (PF 1.44, RF 6.78, t=3.06), but NOT cleared for live sale yet because the latest forward month lost (-695 pts, 12 trades).',
+      es: 'Estado honesto: sólida curva estadística a 3 años (PF 1,44, RF 6,78, t=3,06), pero NO liberado para venta aún porque el último mes forward perdió (-695 pts, 12 ops).',
+    },
+    rules: {
+      en: [
+        'Window: Captures the NYSE cash open 5-minute range (16:30–16:35 broker server / 09:30 ET).',
+        'Entry: Breakout of opening range with tight structural SL; max ~0.61 trades/day.',
+        'Exit: Time exit after 60 minutes or hard stop — zero averaging, zero grid.',
+      ],
+      es: [
+        'Ventana: Captura el rango de los primeros 5 min de apertura contado NYSE (16:30–16:35 servidor / 09:30 ET).',
+        'Entrada: Ruptura del rango con SL ajustado; frecuencia ~0,61 ops/día.',
+        'Salida: Cierre por tiempo a 60 minutos o stop fijo — sin promediar ni grid.',
+      ],
+    },
+    risks: {
+      en: [
+        'Recent forward month (Nov–Dec 2026) dropped to PF 0.22 (2 wins / 12 trades).',
+        '52% of HOLD profit concentrated in a single strong trend month.',
+      ],
+      es: [
+        'El último mes forward (nov–dic 2026) cayó a PF 0,22 (2 aciertos / 12 ops).',
+        'El 52% del beneficio de HOLD se concentró en un único mes de tendencia fuerte.',
+      ],
+    },
+    metricsTable: [
+      { label: { en: 'Trades', es: 'Operaciones' }, dev: '309', hold: '157', fwd: '12' },
+      { label: { en: 'Combined PF (3Y)', es: 'PF Combinado (3A)' }, dev: '1.44 (total)', hold: '1.55', fwd: '0.22' },
+      { label: { en: 'Net Result (pts)', es: 'Resultado neto (pts)' }, dev: '+5,137 total', hold: '—', fwd: '-695.5' },
+      { label: { en: 'Max Drawdown', es: 'Drawdown máx.' }, dev: '757.4 pts', hold: '—', fwd: '635.8 pts' },
+      { label: { en: 't-statistic (combined)', es: 'Estadístico t (comb.)' }, dev: '3.06', hold: '—', fwd: '—' },
+      { label: { en: 'Recovery Factor', es: 'Factor de recuperación' }, dev: '6.78', hold: '—', fwd: '-1.09' },
+    ],
   },
   {
     id: 'btc-canal-m5-cap4',
     coverImage: '/images/ea-btc-canal.jpg',
-    category: 'mean-reversion' as const,
+    chartImage: '/images/charts/chart-btc-canal.png',
+    hasCurve: true,
+    category: 'mean-reversion',
     instrument: 'BTCUSD',
     timeframe: 'M5',
+    status: 'caution',
+    statusLabel: { en: '⚠️ Martingale Cap 4', es: '⚠️ Martingala Tope 4' },
     name: 'BTC Canal M5 (Cap 4)',
     market: 'Crypto · BTCUSD M5',
     period: { en: '2023-11 → 2026-12 (302.7M ticks)', es: '2023-11 → 2026-12 (302.7M ticks)' },
     devPf: '1.23',
     holdPf: '5.93',
     fwdPf: '3/3 wins',
-    monthsPos: '—',
+    monthsPos: '31/37',
     trades: '188 sequences',
     costs: { en: 'Real bid/ask spread', es: 'Spread real bid/ask' },
-    risk: 'high' as const,
+    risk: 'high',
     noMartingale: false,
+    eaBinary: 'BTC_Canal_M5_Niveles_FIXED.ex5',
     tag: { en: '⚠️ Martingale (Cap 4 · Max -15.5R)', es: '⚠️ Martingala (Tope 4 · Peor -15,5R)' },
     summary: {
-      en: 'Channel reversal with capped 4-leg martingale (1+2+4+8). High 94.7% win rate carries large tail losses (worst -15.51R) — labeled upfront.',
-      es: 'Reversión en canal con martingala limitada a 4 patas (1+2+4+8). Acierto del 94,7% a cambio de pérdidas extremas (peor -15,51R) — etiquetado claramente.',
+      en: 'Channel reversal with capped 4-leg martingale (1+2+4+8). High 94.7% win rate hides rare −15.51R tail hits; leg 1 alone is PF 1.05.',
+      es: 'Reversión en canal con martingala limitada a 4 patas (1+2+4+8). Su 94,7% de acierto oculta golpes de cola de −15,51R; la 1ª pata sola da PF 1,05.',
     },
+    verdict: {
+      en: 'Extreme risk disclosure: leg 1 has no standalone edge (PF 1.05, t=0.54). Cap-4 martingale looks great in HOLD (PF 5.93), but breaks with 50 pts slippage & suffers −15.5R tail losses.',
+      es: 'Aviso de riesgo extremo: la 1ª pata sola no tiene ventaja (PF 1,05, t=0,54). Con tope 4 luce bien en HOLD (PF 5,93), pero rompe con 50 pts de slippage y tiene golpes de −15,5R.',
+    },
+    rules: {
+      en: [
+        'Channel: High/Low of last 144 M5 bars (12h), width 500–1,500 pts, min 2 touches per side.',
+        'Leg 1: Enters long near upper 5% after 0.30W pullback; SL at S, TP = entry + W.',
+        'Martingale Cap 4: Flips & doubles (1+2+4+8) if opposite boundary hits; max 72h per leg.',
+      ],
+      es: [
+        'Canal: Máx/Mín de las últimas 144 velas M5 (12h), ancho 500–1.500 pts, mín. 2 toques por lado.',
+        'Pata 1: Compra en el 5% superior tras retroceso de 0,30W; SL en S, TP = entrada + W.',
+        'Martingala Tope 4: Gira y dobla (1+2+4+8) si toca el borde opuesto; máx. 72h por pata.',
+      ],
+    },
+    risks: {
+      en: [
+        'Tail loss risk: 7 sequences hit the cap, losing up to −15.51R (−19,834 pts) in a single sequence.',
+        'Slippage sensitive: at 50 pts/fill slippage, Cap-4 PF drops below 1.0 (0.96).',
+      ],
+      es: [
+        'Riesgo de cola: 7 secuencias tocaron el tope perdiendo hasta −15,51R (−19.834 pts) en una sola secuencia.',
+        'Sensible al slippage: con 50 pts/ejecución el PF cae por debajo de 1,0 (0,96).',
+      ],
+    },
+    metricsTable: [
+      { label: { en: 'Sequences (Cap 4)', es: 'Secuencias (Tope 4)' }, dev: '113', hold: '72', fwd: '3' },
+      { label: { en: 'Win Rate', es: 'Acierto' }, dev: '92.0%', hold: '98.6%', fwd: '100%' },
+      { label: { en: 'Profit Factor', es: 'Profit Factor' }, dev: '1.23', hold: '5.93', fwd: '∞' },
+      { label: { en: 'Total Return (R)', es: 'Retorno total (R)' }, dev: '+13.7R', hold: '+58.1R', fwd: '+3.1R' },
+      { label: { en: 'Worst Sequence', es: 'Peor secuencia' }, dev: '-15.51R', hold: '-15.06R', fwd: '+1.01R' },
+      { label: { en: 'Leg 1 alone (no mart.)', es: '1ª pata sola (sin mart.)' }, dev: 'PF 1.03', hold: 'PF 1.14', fwd: 'PF 0.38' },
+    ],
+  },
+  {
+    id: 'cola-h4-ustec',
+    coverImage: '/images/ea-cola-h4.jpg',
+    chartImage: '/images/charts/chart-cola-h4.png',
+    hasCurve: true,
+    category: 'mean-reversion',
+    instrument: 'USTEC',
+    timeframe: 'H4',
+    status: 'rejected',
+    statusLabel: { en: '❌ Rejected OOS', es: '❌ Rechazado OOS' },
+    name: 'Cola H4 Rejection (USTEC)',
+    market: 'Nasdaq-100 · USTEC',
+    period: { en: '2023-11 → 2026-11 (872 real trades)', es: '2023-11 → 2026-11 (872 ops reales)' },
+    devPf: '1.28',
+    holdPf: '0.97',
+    fwdPf: 'p=0.82',
+    monthsPos: '23/36',
+    trades: '872 (DEV+HOLD)',
+    costs: { en: 'Real bid/ask spread (ticks)', es: 'Spread real bid/ask (ticks)' },
+    risk: 'high',
+    noMartingale: true,
+    tag: { en: '❌ Failed OOS · Transparency Archive', es: '❌ Falló OOS · Archivo Transparencia' },
+    summary: {
+      en: 'Dominant rejection-wick reversal on H4. Published ONLY as radical transparency: DEV PF 1.28 collapsed to HOLD PF 0.97 (failed placebo test, p=0.82).',
+      es: 'Reversión por cola de rechazo en H4. Publicado SOLO por transparencia radical: DEV PF 1,28 cayó a HOLD PF 0,97 (no bate al azar, p=0,82).',
+    },
+    verdict: {
+      en: 'Rejected — NOT FOR SALE. Event study showed rejection wicks underperform random entries after 4 bars. DEV profits came purely from Nasdaq’s 2024 bull drift.',
+      es: 'Rechazado — NO ESTÁ A LA VENTA. El estudio de evento demostró que la cola rinde menos que el azar tras 4 velas. El beneficio en DEV vino del sesgo alcista del Nasdaq en 2024.',
+    },
+    rules: {
+      en: [
+        'Signal: H4 candle with rejection wick ≥ 50% of range and body ≤ 50%.',
+        'Entry: Counter-wick on next H4 open; SL at wick extreme + 0.10 ATR.',
+        'Exit: 1.0× ATR trailing stop or 12-bar (48h) time stop.',
+      ],
+      es: [
+        'Señal: Vela H4 con cola ≥ 50% del rango y cuerpo ≤ 50%.',
+        'Entrada: En contra de la cola al open siguiente; SL en extremo + 0,10 ATR.',
+        'Salida: Trailing 1,0× ATR o tiempo máx. 12 velas (48h).',
+      ],
+    },
+    risks: {
+      en: [
+        'Failed out-of-sample completely: PF 0.97 (with trailing) and PF 0.83 (without trailing).',
+        '45 of 48 grid cells deteriorated from first half to second half of DEV.',
+      ],
+      es: [
+        'Falló completamente fuera de muestra: PF 0,97 (con trailing) y PF 0,83 (sin trailing).',
+        '45 de 48 celdas de la parrilla empeoraron de la 1ª a la 2ª mitad del DEV.',
+      ],
+    },
+    metricsTable: [
+      { label: { en: 'Trades (trail 1.0 ATR)', es: 'Operaciones (trail 1,0 ATR)' }, dev: '581', hold: '291', fwd: '—' },
+      { label: { en: 'Win Rate', es: 'Acierto' }, dev: '32.0%', hold: '23.1%', fwd: '—' },
+      { label: { en: 'Profit Factor', es: 'Profit Factor' }, dev: '1.28', hold: '0.97', fwd: '—' },
+      { label: { en: 'Net Result (pts)', es: 'Resultado neto (pts)' }, dev: '+6,205', hold: '-530', fwd: '—' },
+      { label: { en: 'Max Drawdown (pts)', es: 'Drawdown máx. (pts)' }, dev: '1,564', hold: '3,847', fwd: '—' },
+      { label: { en: 'Random Placebo p-value', es: 'Test placebo p-valor' }, dev: 'p = 0.12', hold: 'p = 0.82', fwd: 'FAIL' },
+    ],
   },
 ];

@@ -180,14 +180,14 @@ function Catalog() {
                 </span>
               </h2>
             </div>
-            <div className="mql-grid mql-grid-2">
+            <div className="mql-grid">
               {RESEARCH_LAB_PIPELINE.map((item) => (
-                <div className="mql-tile mql-tile-lab" key={item.id}>
+                <Link to="/lab/$id" params={{ id: item.id }} className="mql-tile mql-tile-lab" key={item.id}>
                   <div className="mql-tile-art">
                     <img src={item.coverImage} alt={item.name} loading="lazy" />
                     <span className="mql-art-tf">{item.instrument} · {item.timeframe}</span>
-                    <span className={`mql-art-badge ${item.risk === 'high' ? 'warn' : 'ok'}`}>
-                      {item.risk === 'high' ? (lang === 'es' ? 'MARTINGALA CAP 4' : 'MARTINGALE CAP 4') : (lang === 'es' ? 'SIN GRID' : 'NO GRID')}
+                    <span className={`mql-art-badge ${item.status === 'verified' ? 'ok' : item.status === 'rejected' ? 'bad' : 'warn'}`}>
+                      {item.statusLabel[lang].toUpperCase()}
                     </span>
                   </div>
                   <div className="mql-tile-body">
@@ -200,20 +200,20 @@ function Catalog() {
                       </div>
                       <div>
                         <small>HOLD PF</small>
-                        <strong className="is-good">{item.holdPf}</strong>
+                        <strong className={Number(item.holdPf) >= 1.25 ? 'is-good' : Number(item.holdPf) >= 1 ? 'is-warn' : 'is-bad'}>{item.holdPf}</strong>
                       </div>
                       <div>
                         <small>FWD</small>
-                        <strong>{item.fwdPf}</strong>
+                        <strong style={{ fontSize: 11 }}>{item.fwdPf}</strong>
                       </div>
                     </div>
                     <p className="mql-lab-summary">{item.summary[lang]}</p>
                   </div>
-                  <div className="mql-tile-price is-lab">
-                    <strong>{item.trades}</strong>
+                  <div className={`mql-tile-price is-lab ${item.status === 'rejected' ? 'is-rejected' : ''}`}>
+                    <strong>{lang === 'es' ? 'Ver gráfico y auditoría →' : 'Inspect charts & audit →'}</strong>
                     <span>{item.costs[lang]}</span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </section>

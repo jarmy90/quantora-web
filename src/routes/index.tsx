@@ -46,11 +46,39 @@ function Home() {
     });
   }, [category, q, lang]);
 
+  const counts = useMemo(() => {
+    const allItems = [
+      ...publicStrategies.map((s) => ({
+        inst: s.instrument,
+        cat: STRATEGY_META[s.id]?.category,
+        noMart: STRATEGY_META[s.id]?.guardrails.noMartingale ?? true,
+      })),
+      ...RESEARCH_LAB_PIPELINE.map((item) => ({
+        inst: item.instrument,
+        cat: item.category,
+        noMart: item.noMartingale,
+      })),
+    ];
+    return {
+      all: allItems.length,
+      published: publicStrategies.length,
+      lab: RESEARCH_LAB_PIPELINE.length,
+      gold: allItems.filter((x) => x.inst === 'XAUUSD').length,
+      nasdaq: allItems.filter((x) => x.inst === 'USTEC').length,
+      btc: allItems.filter((x) => x.inst === 'BTCUSD').length,
+      breakout: allItems.filter((x) => x.cat === 'breakout').length,
+      meanRev: allItems.filter((x) => x.cat === 'mean-reversion').length,
+      noMart: allItems.filter((x) => x.noMart).length,
+    };
+  }, []);
+
   const visibleLab = useMemo(() => {
-    if (category === 'published' || category === 'nasdaq' || category === 'breakout') return [];
+    if (category === 'published') return [];
     return RESEARCH_LAB_PIPELINE.filter((item) => {
       if (category === 'gold' && item.instrument !== 'XAUUSD') return false;
+      if (category === 'nasdaq' && item.instrument !== 'USTEC') return false;
       if (category === 'btc' && item.instrument !== 'BTCUSD') return false;
+      if (category === 'breakout' && item.category !== 'breakout') return false;
       if (category === 'mean-reversion' && item.category !== 'mean-reversion') return false;
       if (category === 'no-martingale' && !item.noMartingale) return false;
       if (!q) return true;
@@ -84,23 +112,23 @@ function Home() {
           <aside className="mql-sidebar" aria-label={lang === 'es' ? 'Categorías del Market' : 'Market categories'}>
             <div className="mql-side-group">
               <div className="mql-side-heading">MetaTrader 5</div>
-              {sideItem('all', lang === 'es' ? 'Todos los productos' : 'All Products', publicStrategies.length + RESEARCH_LAB_PIPELINE.length)}
-              {sideItem('published', lang === 'es' ? 'Experts publicados' : 'Published Experts', publicStrategies.length)}
-              {sideItem('lab', lang === 'es' ? 'Laboratorio 3 años' : '3Y Research Lab', RESEARCH_LAB_PIPELINE.length)}
+              {sideItem('all', lang === 'es' ? 'Todos los productos' : 'All Products', counts.all)}
+              {sideItem('published', lang === 'es' ? 'Experts publicados' : 'Published Experts', counts.published)}
+              {sideItem('lab', lang === 'es' ? 'Laboratorio 3 años' : '3Y Research Lab', counts.lab)}
             </div>
 
             <div className="mql-side-group">
               <div className="mql-side-heading">{lang === 'es' ? 'Por mercado' : 'By Market'}</div>
-              {sideItem('gold', lang === 'es' ? 'Oro · XAUUSD' : 'Gold · XAUUSD', 2)}
-              {sideItem('nasdaq', 'Nasdaq-100 · USTEC', 2)}
-              {sideItem('btc', 'Bitcoin · BTCUSD', 1)}
+              {sideItem('gold', lang === 'es' ? 'Oro · XAUUSD' : 'Gold · XAUUSD', counts.gold)}
+              {sideItem('nasdaq', 'Nasdaq-100 · USTEC', counts.nasdaq)}
+              {sideItem('btc', 'Bitcoin · BTCUSD', counts.btc)}
             </div>
 
             <div className="mql-side-group">
               <div className="mql-side-heading">{lang === 'es' ? 'Por estilo' : 'By Strategy'}</div>
-              {sideItem('breakout', lang === 'es' ? 'Ruptura / Breakout' : 'Breakout', 2)}
-              {sideItem('mean-reversion', lang === 'es' ? 'Reversión media' : 'Mean Reversion', 3)}
-              {sideItem('no-martingale', lang === 'es' ? 'Sin martingala' : 'No Martingale', 4)}
+              {sideItem('breakout', lang === 'es' ? 'Ruptura / Breakout' : 'Breakout', counts.breakout)}
+              {sideItem('mean-reversion', lang === 'es' ? 'Reversión media' : 'Mean Reversion', counts.meanRev)}
+              {sideItem('no-martingale', lang === 'es' ? 'Sin martingala' : 'No Martingale', counts.noMart)}
             </div>
 
             <div className="mql-side-group mql-side-help">
@@ -231,20 +259,14 @@ function Home() {
                   </h2>
                   <span className="mql-row-note">2023 – 2026</span>
                 </div>
-                <div className="mql-grid mql-grid-2">
+                <div className="mql-grid">
                   {visibleLab.map((item) => (
-                    <Link to="/strategies" className="mql-tile mql-tile-lab" key={item.id}>
+                    <Link to="/lab/$id" params={{ id: item.id }} className="mql-tile mql-tile-lab" key={item.id}>
                       <div className="mql-tile-art">
                         <img src={item.coverImage} alt={item.name} loading="lazy" />
                         <span className="mql-art-tf">{item.instrument} · {item.timeframe}</span>
-                        <span className={`mql-art-badge ${item.risk === 'high' ? 'warn' : 'ok'}`}>
-                          {item.risk === 'high'
-                            ? lang === 'es'
-                              ? 'MARTINGALA CAP 4'
-                              : 'MARTINGALE CAP 4'
-                            : lang === 'es'
-                              ? '3Y LAB · SIN GRID'
-                              : '3Y LAB · NO GRID'}
+                        <span className={`mql-art-badge ${item.status === 'verified' ? 'ok' : item.status === 'rejected' ? 'bad' : 'warn'}`}>
+                          {item.statusLabel[lang].toUpperCase()}
                         </span>
                       </div>
                       <div className="mql-tile-body">
@@ -259,17 +281,19 @@ function Home() {
                           </div>
                           <div>
                             <small>HOLD PF</small>
-                            <strong className="is-good">{item.holdPf}</strong>
+                            <strong className={Number(item.holdPf) >= 1.25 ? 'is-good' : Number(item.holdPf) >= 1 ? 'is-warn' : 'is-bad'}>
+                              {item.holdPf}
+                            </strong>
                           </div>
                           <div>
-                            <small>{lang === 'es' ? 'Muestra' : 'Trades'}</small>
-                            <strong>{item.trades.split(' ')[0]}</strong>
+                            <small>{lang === 'es' ? 'Estado' : 'Audit'}</small>
+                            <strong style={{ fontSize: 11 }}>{item.fwdPf}</strong>
                           </div>
                         </div>
                         <p className="mql-lab-summary">{item.summary[lang]}</p>
                       </div>
-                      <div className="mql-tile-price is-lab">
-                        <strong>{lang === 'es' ? 'En validación final' : 'In final validation'}</strong>
+                      <div className={`mql-tile-price is-lab ${item.status === 'rejected' ? 'is-rejected' : ''}`}>
+                        <strong>{lang === 'es' ? 'Ver gráfico y auditoría →' : 'Inspect charts & audit →'}</strong>
                         <span>{item.costs[lang]}</span>
                       </div>
                     </Link>

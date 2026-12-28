@@ -1426,3 +1426,27 @@ a{text-decoration:none;color:inherit}
   .mql-grid, .mql-grid-2 { grid-template-columns: 1fr; }
   .mql-store-head, .mql-row, .mql-panel { padding: 15px; }
 }
+
+/* Real OHLC TradingView PNG charts & rejected-OOS lab styling */
+.tv-real-chart-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 9px;
+  border: 1px solid #1e293b;
+  background: #131722;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tv-real-chart-img:hover {
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+}
+.mql-art-badge.bad {
+  background: rgba(185, 28, 28, 0.94);
+  color: #ffffff;
+}
+.mql-tile-price.is-rejected {
+  background: #fef2f2;
+}
+.mql-tile-price.is-rejected strong {
+  color: #b91c1c;
+}
