@@ -146,7 +146,7 @@ export const createTestCheckoutSession = createServerFn({ method: 'POST' })
     const orderId = record.orderId;
     const persisted = ledger.kind === 'postgres';
 
-    const secretKey = env.STRIPE_SECRET_KEY;
+    const secretKey = env.STRIPE_SECRET_KEY || env.PAYMENT_SECRET_KEY;
     if (isStripeKey(secretKey)) {
       const created = await createStripeSessionViaApi({
         secretKey: secretKey as string, mode: price.mode, amountMinor: price.amountMinor,

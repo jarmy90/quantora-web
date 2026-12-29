@@ -39,7 +39,10 @@ export const Route = createFileRoute('/api/stripe/webhook')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = typeof process === 'undefined' ? undefined : process.env.STRIPE_WEBHOOK_SECRET;
+        const secret =
+          typeof process === 'undefined'
+            ? undefined
+            : process.env.STRIPE_WEBHOOK_SECRET || process.env.PAYMENT_WEBHOOK_SECRET;
         if (!secret) return json({ ok: false, error: 'webhook_not_configured' }, 503);
 
         const rawBody = await request.text();
