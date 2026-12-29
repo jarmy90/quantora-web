@@ -70,6 +70,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <meta property="og:locale" content={ogLocale} />
         <meta property="og:locale:alternate" content={ogAlternateLocale} />
         <meta name="twitter:card" content="summary" />
+        <meta name="google-site-verification" content="IC-SOaw8g4Q_nrca_ZU2ZT11T42jvOaA2uVrxCpFZFs" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
