@@ -126,6 +126,34 @@ function RealDetail({ s }: { s: PublicStrategy }) {
   return (
     <>
       <Nav />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: s.name,
+            applicationCategory: 'FinanceApplication',
+            operatingSystem: 'MetaTrader 5 (Windows / VPS)',
+            url: `https://www.quantoramt5.com/strategies/${s.id}`,
+            description: meta?.tagline.en ?? s.tagline,
+            offers: [
+              {
+                '@type': 'Offer',
+                price: String(RENTAL_TIERS[0].priceEur),
+                priceCurrency: 'EUR',
+                description: 'Monthly software rental (.ex5)',
+              },
+              {
+                '@type': 'Offer',
+                price: String(BUYOUT_PRICE_EUR),
+                priceCurrency: 'EUR',
+                description: 'One-time software license (.ex5)',
+              },
+            ],
+          }),
+        }}
+      />
       <main className="wrap">
         <div style={{ paddingTop: 22 }}>
           <Link to="/strategies" className="muted" style={{ fontSize: 13 }}>
@@ -403,14 +431,31 @@ function RealDetail({ s }: { s: PublicStrategy }) {
                 </p>
               )}
 
-              <Link
-                className="btn primary"
-                style={{ width: '100%', textAlign: 'center', marginTop: 6 }}
-                to="/register"
-                search={{ returnTo: `/strategies/${s.id}` } as never}
-              >
-                {lang === 'es' ? 'Reservar acceso anticipado' : 'Reserve early access'}
-              </Link>
+              {paymentsOn ? (
+                <CheckoutCtas productId={s.productId ?? s.id} />
+              ) : (
+                <>
+                  <Link
+                    className="btn primary"
+                    style={{ width: '100%', textAlign: 'center', marginTop: 6 }}
+                    to="/register"
+                    search={{ returnTo: `/strategies/${s.id}` } as never}
+                  >
+                    {planMode === 'rent'
+                      ? lang === 'es'
+                        ? `Alquilar €${selectedTier.priceEur}/mes — Crear cuenta`
+                        : `Rent €${selectedTier.priceEur}/mo — Create Account`
+                      : lang === 'es'
+                        ? `Comprar €${BUYOUT_PRICE_EUR} — Crear cuenta`
+                        : `Buy €${BUYOUT_PRICE_EUR} — Create Account`}
+                  </Link>
+                  <p className="mono" style={{ fontSize: 10.5, color: 'var(--muted)', margin: '10px 0 0', lineHeight: 1.5 }}>
+                    {lang === 'es'
+                      ? 'Pagos seguros con Stripe y descarga .ex5 protegida — activación comercial final en curso.'
+                      : 'Secure Stripe checkout & signed .ex5 delivery — live billing activation in progress.'}
+                  </p>
+                </>
+              )}
 
               <Link
                 className="btn"
@@ -420,24 +465,12 @@ function RealDetail({ s }: { s: PublicStrategy }) {
                 {lang === 'es' ? 'Guía MT5 (3 pasos)' : 'MT5 Install Guide (3 steps)'}
               </Link>
 
-              <p className="mono" style={{ fontSize: 10.5, color: 'var(--muted)', margin: '10px 0 0', lineHeight: 1.5 }}>
-                {lang === 'es'
-                  ? 'Precios orientativos de lanzamiento. Los pagos y la demo gratuita (.ex5) se activarán próximamente.'
-                  : 'Preview launch pricing. Checkout and free Strategy Tester demo (.ex5) open soon.'}
-              </p>
-
               <ul className="sidebar-list">
                 <li>{lang === 'es' ? 'Archivo .ex5 compilado para MT5' : 'Compiled MT5 .ex5 binary'}</li>
                 <li>{lang === 'es' ? 'Presets .set recomendados' : 'Recommended .set presets'}</li>
                 <li>{lang === 'es' ? 'Sin necesidad de programar' : 'No coding required'}</li>
                 <li>{lang === 'es' ? 'Empezar siempre en cuenta demo' : 'Demo-first testing workflow'}</li>
               </ul>
-
-              {paymentsOn && (
-                <div style={{ marginTop: 14 }}>
-                  <CheckoutCtas productId={s.productId ?? s.id} />
-                </div>
-              )}
             </div>
 
             {s.productId && (

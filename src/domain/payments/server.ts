@@ -46,8 +46,12 @@ function serverEnv(): Record<string, string | undefined> {
   return typeof process === 'undefined' ? {} : process.env;
 }
 
-function isStripeTestKey(value: string | undefined): boolean {
-  return Boolean(value && value.startsWith('sk_test_'));
+function isStripeKey(value: string | undefined): boolean {
+  return Boolean(value && (value.startsWith('sk_test_') || value.startsWith('sk_live_')));
+}
+
+function isLiveStripeKey(value: string | undefined): boolean {
+  return Boolean(value && value.startsWith('sk_live_'));
 }
 
 async function createStripeSessionViaApi(args: {
@@ -143,19 +147,26 @@ export const createTestCheckoutSession = createServerFn({ method: 'POST' })
     const persisted = ledger.kind === 'postgres';
 
     const secretKey = env.STRIPE_SECRET_KEY;
-    if (isStripeTestKey(secretKey)) {
+    if (isStripeKey(secretKey)) {
       const created = await createStripeSessionViaApi({
         secretKey: secretKey as string, mode: price.mode, amountMinor: price.amountMinor,
         currency: price.currency, productId, billingModel: input.billingModel,
         orderId, customerEmail: status.user.email, successUrl, cancelUrl,
       });
       if (!created.url) {
-        return { ok: false, error: 'stripe_error', message: 'Stripe test session could not be created.' };
+        return { ok: false, error: 'stripe_error', message: 'Stripe session could not be created.' };
       }
       await ledger.saveOrder({ ...record, stripeSessionId: created.id });
       return {
         ok: true, url: created.url, orderId, mode: 'stripe',
         amountMinor: price.amountMinor, currency: price.currency, persisted,
+      };
+    }
+    if (env.APP_ENV === 'production' || isLiveStripeKey(secretKey)) {
+      return {
+        ok: false,
+        error: 'stripe_error',
+        message: 'Stripe secret key is not configured for production checkout.',
       };
     }
     return {

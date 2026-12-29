@@ -1,20 +1,30 @@
 /**
- * QNT-0025 · Checkout CTAs (Stripe Test Mode).
- *
- * Rendered ONLY when payments are enabled via the server-only flag
- * (PAYMENTS_ENABLED). The resolved mode (server catalog payload) decides
- * visibility — never a client-side guess. CTAs post to the authenticated
- * server function createTestCheckoutSession; the client never sends prices.
+ * Checkout CTAs — supports both Stripe Test Mode and Live Mode when enabled
+ * via the server-only PAYMENTS_ENABLED flag. Enforces explicit EU digital
+ * content withdrawal waiver (Directive 2011/83/EU / TRLGDCU Art. 103.m)
+ * before starting Stripe Checkout. Client never sends prices.
  */
 import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { t } from '../i18n';
+import { getActiveLocale, toTag } from '../i18n/locale';
 import { createTestCheckoutSession } from '../domain/payments/server';
 
 export function CheckoutCtas({ productId }: { productId: string }) {
+  const lang = toTag(getActiveLocale()) === 'es' ? 'es' : 'en';
   const [busy, setBusy] = useState<'purchase' | 'rental' | null>(null);
+  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function start(billingModel: 'purchase' | 'rental') {
+    if (!accepted) {
+      setError(
+        lang === 'es'
+          ? 'Confirma primero las condiciones de descarga digital para continuar.'
+          : 'Please accept the digital delivery terms before continuing.',
+      );
+      return;
+    }
     setBusy(billingModel);
     setError(null);
     try {
@@ -32,32 +42,60 @@ export function CheckoutCtas({ productId }: { productId: string }) {
   }
 
   return (
-    <section className="card" style={{ marginTop: 15 }} aria-label={t('checkout.title')}>
-      <div className="eyebrow" style={{ marginBottom: 12 }}>
-        {t('checkout.testBadge')}
-      </div>
-      <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>{t('checkout.title')}</h2>
-      <p className="muted" style={{ fontSize: 13, lineHeight: 1.7, margin: '0 0 14px' }}>
-        {t('checkout.body')}
-      </p>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+    <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #e2e8f0' }} aria-label="Stripe Checkout">
+      <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11.5, lineHeight: 1.5, color: '#475569', marginBottom: 10, cursor: 'pointer' }}>
+        <input
+          type="checkbox"
+          checked={accepted}
+          onChange={(e) => setAccepted(e.target.checked)}
+          style={{ marginTop: 3 }}
+        />
+        <span>
+          {lang === 'es' ? (
+            <>
+              Acepto los <Link to="/legal/terms" style={{ color: '#0b5cad', textDecoration: 'underline' }}>Términos</Link> y el acceso inmediato al binario digital (.ex5), reconociendo la pérdida del derecho de desistimiento de 14 días tras la descarga (art. 103.m TRLGDCU).
+            </>
+          ) : (
+            <>
+              I accept the <Link to="/legal/terms" style={{ color: '#0b5cad', textDecoration: 'underline' }}>Terms</Link> and request immediate access to the digital .ex5 download, waiving the 14-day EU withdrawal right upon delivery (Directive 2011/83/EU).
+            </>
+          )}
+        </span>
+      </label>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <button
           type="button"
           className="btn primary"
+          style={{ width: '100%', textAlign: 'center' }}
+          disabled={busy !== null}
+          onClick={() => void start('rental')}
+        >
+          {busy === 'rental'
+            ? t('checkout.redirecting')
+            : lang === 'es'
+              ? 'Alquilar ahora — €10/mes'
+              : 'Rent Now — €10/mo'}
+        </button>
+        <button
+          type="button"
+          className="btn"
+          style={{ width: '100%', textAlign: 'center' }}
           disabled={busy !== null}
           onClick={() => void start('purchase')}
         >
-          {busy === 'purchase' ? t('checkout.redirecting') : t('checkout.buy')}
-        </button>
-        <button type="button" className="btn" disabled={busy !== null} onClick={() => void start('rental')}>
-          {busy === 'rental' ? t('checkout.redirecting') : t('checkout.rent')}
+          {busy === 'purchase'
+            ? t('checkout.redirecting')
+            : lang === 'es'
+              ? 'Comprar licencia — €300'
+              : 'Buy Lifetime — €300'}
         </button>
       </div>
       {error && (
-        <p role="alert" className="muted" style={{ fontSize: 13, margin: '12px 0 0' }}>
+        <p role="alert" style={{ fontSize: 12, color: '#b91c1c', margin: '10px 0 0', fontWeight: 600 }}>
           {error}
         </p>
       )}
-    </section>
+    </div>
   );
 }
