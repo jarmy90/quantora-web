@@ -5,35 +5,23 @@ import '../styles/app.css';
 const sections: LegalSection[] = [
   {
     heading: '1. General Disclaimer',
-    body: 'Quantora is a demonstration product. Everything shown on this site — strategies, performance metrics, equity curves, licenses, downloads, trade logs, dashboards and pricing — is mock/demo data created for product evaluation. It does not represent real trading, real accounts, real orders, real licensing or real performance, and none of it should be relied upon as factual or verifiable.',
+    body: 'Quantora MT5 publishes technical documentation, historical backtest exports, real-tick research studies and MetaTrader 5 software evaluations. Unless explicitly linked to a verified live account, all performance metrics, charts and validation splits shown on this site represent historical backtests or research simulations — NOT live trading results.',
   },
   {
     heading: '2. No Investment, Financial, Legal or Tax Advice',
-    body: 'Nothing on this website constitutes financial, investment, legal, tax or trading advice. Content is provided for informational and educational purposes only and is not a recommendation, solicitation or offer to buy or sell any financial instrument. You are solely responsible for your own investment decisions and for consulting a qualified professional where appropriate.',
+    body: 'Nothing on this website constitutes investment advice, portfolio management, trading signals, legal advice or tax advice. Content is provided strictly for informational and software-evaluation purposes and is not a recommendation or solicitation to buy or sell any financial instrument.',
   },
   {
-    heading: '3. No Offer or Solicitation',
-    body: 'No content on this site constitutes an offer, solicitation or invitation to acquire or dispose of any strategy, signal, license, security or financial product. Any future offering would be subject to separate terms, agreements and applicable law. The demo materials here are not a contract and create no binding obligations.',
+    heading: '3. Backtest Exports vs. Live Execution',
+    body: 'Historical backtests (including real-tick studies and owner-supplied exports) cannot guarantee future performance. Live trading introduces variable spreads, commissions, slippage, swap/financing, latency, requotes and broker-specific symbol differences that can materially change outcomes — including turning positive backtests into losses.',
   },
   {
-    heading: '4. Mock/Backtested Data vs. Live Trading',
-    body: 'All metrics and equity curves presented are simulated or backtested mock data. Simulated and backtested performance is generated from historical models and assumptions and is not a reliable indicator of future results. Live trading involves real order execution, market conditions, slippage, commissions, spreads, financing costs and latency, none of which are captured in mock data. Actual results may differ materially, including losses.',
+    heading: '4. Explicit Research Transparency',
+    body: 'Quantora labels whether each dataset includes broker commissions or excludes them, separates In-Sample vs Out-of-Sample checks, flags higher-risk methods (such as capped martingale) and publishes rejected strategies in the 3-Year Research Lab transparency archive.',
   },
   {
-    heading: '5. No Warranties',
-    body: 'The site and all content are provided "as is" and "as available" without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement. Quantora makes no representation that the service will be uninterrupted, error-free or secure, or that any particular result will be achieved. To the fullest extent permitted by law, Quantora and its affiliates disclaim all liability arising from your use of the site and its content.',
-  },
-  {
-    heading: '6. Suitability and User Responsibility',
-    body: 'Algorithmic and automated trading strategies are not suitable for all investors. You should assess whether any strategy fits your objectives, experience, risk tolerance and financial situation before committing capital. You are responsible for verifying any information on this site, for your own analysis and decisions, and for any consequences of using or relying on the content. You should consult legal, tax and financial professionals as appropriate for your circumstances.',
-  },
-  {
-    heading: '7. Use at Your Own Risk',
-    body: 'You use this site and its tools at your own risk. In no event shall Quantora be liable for any direct, indirect, incidental, special, consequential or punitive damages, including loss of profits, data, goodwill or capital, arising out of or in connection with your use of the site, even if advised of the possibility of such damages.',
-  },
-  {
-    heading: '8. Placeholder for Legal Review',
-    body: 'This page is a working placeholder. It does not reflect final policy, does not constitute a binding agreement, and has not been reviewed or approved by legal counsel. Before this material is used in production it must be reviewed and finalised by a qualified legal professional and adapted to the relevant regulatory jurisdiction. Additional regulatory disclosures may be required depending on the services ultimately offered.',
+    heading: '5. Pre-Launch Legal Review',
+    body: 'This disclaimer reflects Quantora MT5’s current software-only model. Final operator entity disclosures, regulatory perimeter confirmation (non-advisory software) and jurisdiction terms must be verified by qualified Spanish/EU counsel before live commercial billing opens.',
   },
 ];
 
@@ -41,7 +29,7 @@ export const Route = createFileRoute('/legal/disclaimer')({
   component: () => (
     <LegalShell
       title="Disclaimer"
-      updated="2025-02-20"
+      updated="2026-12-29"
       sections={sections}
     />
   ),

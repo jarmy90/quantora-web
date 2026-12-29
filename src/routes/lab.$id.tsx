@@ -173,7 +173,7 @@ function LabDetail() {
                 </div>
                 <InteractiveEquityDrawdownChart
                   points={chartPoints}
-                  unit="points"
+                  unit={curve.unit === 'R' ? 'R' : 'points'}
                   lang={lang}
                 />
                 <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>

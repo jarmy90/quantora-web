@@ -202,15 +202,15 @@ export const esES: Record<string, string> = {
     'El acceso seguro y la identificación del cliente se introducirán en una fase posterior.',
   'dashboard.notEnabledYet': 'Aún no activado',
 
-  'legal.eyebrow': 'Legal / BORRADOR',
+  'legal.eyebrow': 'Legal y Transparencia',
+  'legal.noticeTitle': 'AVISO PRE-LANZAMIENTO',
   'legal.review':
-    '⚠ BORRADOR — Solo para demostración. Esta página es una plantilla y no ha sido revisada ni aprobada por un asesor jurídico. Debe ser revisada por un profesional cualificado antes de utilizarse o publicarse en producción.',
+    'Los cobros en vivo y las descargas de pago están actualmente desactivados. La identificación societaria completa (NIF/CIF, domicilio social) y la revisión jurídica final en España/UE se completarán antes de activar pagos reales.',
   'legal.updated': 'Última actualización',
   'legal.home': '← Inicio',
   'legal.financial':
-    'Nada de lo publicado en este sitio constituye asesoramiento financiero, de inversión o de trading. Todas las métricas y simulaciones son datos simulados/demo para la demostración del producto y no representan ni garantizan resultados futuros. Operar conlleva un riesgo sustancial de pérdida.',
-  'legal.placeholderSection':
-    '(Sección provisional: contenido pendiente de completar y revisar por asesoría jurídica.)',
+    'Nada de lo publicado en este sitio constituye asesoramiento financiero, de inversión o de trading. Las métricas publicadas reflejan exportaciones históricas de backtest y estudios de investigación (nunca beneficios garantizados en real). Operar instrumentos apalancados conlleva un riesgo sustancial de pérdida.',
+  'legal.placeholderSection': '',
 
   'footer.demo': 'Los resultados históricos no garantizan resultados futuros · No es asesoramiento financiero',
   'footer.mock': 'Cifras SOLO SIMULADAS / DEMO · No es asesoramiento de inversión',

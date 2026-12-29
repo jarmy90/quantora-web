@@ -368,7 +368,7 @@ function RealDetail({ s }: { s: PublicStrategy }) {
                 </button>
               </div>
 
-              {planMode === 'rent' && (
+              {planMode === 'rent' && RENTAL_TIERS.length > 1 && (
                 <div className="tier-grid">
                   {RENTAL_TIERS.map((tier, idx) => (
                     <button
@@ -385,6 +385,14 @@ function RealDetail({ s }: { s: PublicStrategy }) {
                     </button>
                   ))}
                 </div>
+              )}
+
+              {planMode === 'rent' && RENTAL_TIERS.length === 1 && (
+                <p className="muted" style={{ fontSize: 12.5, lineHeight: 1.55, margin: '10px 0' }}>
+                  {lang === 'es'
+                    ? 'Suscripción mensual flexible (€10/mes). Acceso al binario .ex5 compilado y presets .set mientras la licencia esté activa.'
+                    : 'Flexible monthly rental (€10/mo). Access to the compiled .ex5 binary and .set presets while active.'}
+                </p>
               )}
 
               {planMode === 'buy' && (

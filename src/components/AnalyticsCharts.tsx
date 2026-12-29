@@ -13,7 +13,8 @@ const RED = '#dc2626';
 const GREEN = '#0d8a3f';
 const AMBER = '#b45309';
 
-function fmtVal(v: number, unit: 'usd' | 'points', signed = false): string {
+function fmtVal(v: number, unit: 'usd' | 'points' | 'R', signed = false): string {
+  if (unit === 'R') return `${signed && v >= 0 ? '+' : ''}${v.toFixed(2)} R`;
   if (unit === 'points') return signed ? fmtSignedPoints(v) : fmtPoints(v);
   return signed ? fmtSignedUsd(v) : fmtUsd(v);
 }
@@ -28,7 +29,7 @@ export function InteractiveEquityDrawdownChart({
   lang,
 }: {
   points: EquityPoint[];
-  unit: 'usd' | 'points';
+  unit: 'usd' | 'points' | 'R';
   lang: 'en' | 'es';
 }) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -88,9 +89,11 @@ export function InteractiveEquityDrawdownChart({
   const fmtAxis = (v: number) =>
     mode === 'pct'
       ? `${v >= 0 ? '+' : ''}${v.toFixed(0)}%`
-      : unit === 'points'
-        ? `${fmtNum(v)}`
-        : `$${Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(1)}k` : fmtNum(v)}`;
+      : unit === 'R'
+        ? `${v.toFixed(0)}R`
+        : unit === 'points'
+          ? `${fmtNum(v)}`
+          : `$${Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(1)}k` : fmtNum(v)}`;
 
   return (
     <div className="tv-chart-wrap">
@@ -106,7 +109,7 @@ export function InteractiveEquityDrawdownChart({
         </div>
         <div className="tv-mode-toggle" role="group" aria-label={lang === 'es' ? 'Unidad del gráfico' : 'Chart unit'}>
           <button type="button" className={mode === 'abs' ? 'active' : ''} onClick={() => setMode('abs')}>
-            {unit === 'points' ? 'PTS' : 'USD'}
+            {unit === 'R' ? 'R' : unit === 'points' ? 'PTS' : 'USD'}
           </button>
           <button type="button" className={mode === 'pct' ? 'active' : ''} onClick={() => setMode('pct')}>
             %

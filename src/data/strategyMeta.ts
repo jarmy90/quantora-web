@@ -301,15 +301,16 @@ export const STRATEGY_META: Record<string, StrategyHumanMeta> = {
   },
 };
 
-/** Proposed MQL5-style rental tiers (preview — checkout gated by server flag). */
+/**
+ * Single source of truth aligned with server-side `src/domain/payments/prices.ts`:
+ *   - Monthly rental: €10/mo (EUR)
+ *   - One-time buyout: €300 (EUR)
+ */
 export const RENTAL_TIERS = [
-  { id: '1m', months: 1, priceEur: 29, savePct: 0 },
-  { id: '3m', months: 3, priceEur: 69, savePct: 21 },
-  { id: '6m', months: 6, priceEur: 119, savePct: 32 },
-  { id: '12m', months: 12, priceEur: 199, savePct: 43 },
+  { id: '1m', months: 1, priceEur: 10, savePct: 0 },
 ] as const;
 
-export const BUYOUT_PRICE_EUR = 349;
+export const BUYOUT_PRICE_EUR = 300;
 
 /** Verified 3-year local tick-level candidates & audited rejections in Research Lab (NOT live products yet). */
 export type LabStatus = 'verified' | 'caution' | 'rejected';

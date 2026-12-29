@@ -203,15 +203,15 @@ export const enUS = {
     'Secure sign-in and customer access will be introduced in a later phase.',
   'dashboard.notEnabledYet': 'Not enabled yet',
 
-  'legal.eyebrow': 'Legal / PLACEHOLDER',
+  'legal.eyebrow': 'Legal & Transparency',
+  'legal.noticeTitle': 'PRE-LAUNCH NOTICE',
   'legal.review':
-    '⚠ PLACEHOLDER DRAFT — For demonstration only. This page is a template and has not been reviewed or approved by legal counsel. It must be reviewed by a qualified professional before being relied upon or published in production.',
+    'Commercial checkout and paid downloads are currently disabled. Entity identification (NIF/CIF, registered address) and final Spanish/EU counsel sign-off are required before activating live billing.',
   'legal.updated': 'Last updated',
   'legal.home': '← Home',
   'legal.financial':
-    'Nothing on this site constitutes financial, investment or trading advice. All metrics and simulations are mock/demo data for product demonstration and do not represent or guarantee future performance. Trading involves substantial risk of loss.',
-  'legal.placeholderSection':
-    '(Placeholder section — content to be completed and reviewed by legal counsel.)',
+    'Nothing on this site constitutes financial, investment or trading advice. Published metrics reflect historical backtest exports and research simulations (never guaranteed live returns). Trading leveraged instruments involves substantial risk of loss.',
+  'legal.placeholderSection': '',
 
   'footer.demo': 'Historical results do not guarantee future performance · Not financial advice',
   'footer.mock': 'Figures are MOCK / DEMO only · Not investment advice',

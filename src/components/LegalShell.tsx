@@ -9,9 +9,8 @@ export type LegalSection = {
 };
 
 /**
- * Shared shell for the placeholder legal pages: consistent header, a prominent
- * "placeholder, review by counsel" banner, the passed-in legal content sections,
- * and the standard footer with legal navigation.
+ * Shared layout shell for Quantora MT5 legal and transparency pages.
+ * Keeps notices honest about pre-launch review before live payments activate.
  */
 export function LegalShell({
   title,
@@ -37,12 +36,12 @@ export function LegalShell({
         </div>
 
         <div className="card legal-review">
-          <div className="eyebrow">PLACEHOLDER</div>
+          <div className="eyebrow">{t('legal.noticeTitle')}</div>
           <p style={{ lineHeight: 1.7, margin: '10px 0 0', color: 'var(--text)' }}>{t('legal.review')}</p>
         </div>
 
-        <div className="card">
-          <p className="muted" style={{ lineHeight: 1.8, borderLeft: '3px solid var(--lime)', paddingLeft: 14 }}>
+        <div className="card" style={{ marginBottom: 16 }}>
+          <p className="muted" style={{ lineHeight: 1.8, borderLeft: '3px solid var(--lime)', paddingLeft: 14, margin: 0 }}>
             {t('legal.financial')}
           </p>
         </div>
@@ -51,7 +50,6 @@ export function LegalShell({
           <section key={s.heading} className="legal-section">
             <h2>{s.heading}</h2>
             <p>{s.body}</p>
-            <p className="muted legal-ph">{t('legal.placeholderSection')}</p>
           </section>
         ))}
 
