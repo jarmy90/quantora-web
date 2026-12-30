@@ -83,11 +83,12 @@ export const submitEaRequest = createServerFn({ method: 'POST' })
       return { ok: false, message: 'Backtest link must start with https:// or http://.' };
     }
 
-    if (typeof process === 'undefined') {
+    const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+    if (!proc) {
       return { ok: false, message: 'Submissions are temporarily unavailable. Please try again later.' };
     }
-    const supabaseUrl = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const supabaseUrl = proc.VITE_SUPABASE_URL?.trim() || proc.SUPABASE_URL?.trim() || '';
+    const serviceKey = proc.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
     if (!supabaseUrl || !serviceKey) {
       return { ok: false, message: 'Submissions service is not configured right now.' };
     }
