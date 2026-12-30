@@ -20,8 +20,8 @@ ON CONFLICT (product_id) DO NOTHING;
 
 INSERT INTO product_files (product_id, path, sha256, bytes)
 VALUES
-    ('xau-volcrush-nom1', 'ea-vault/xau-volcrush-nom1/Sosnoff_VolSurface_EA.ex5',      '1db82a8946e0a892d6a9c29d768a0a9775592c120b12310c642e57d174908946', 73008),
-    ('btc-canal-m5-cap4', 'ea-vault/btc-canal-m5-cap4/BTC_Canal_M5_Niveles_FIXED.ex5', 'a52f89bf9e203669b39eae24c2e8916eb814d7d9a4b1c3fe35f6710be8907066', 136194)
+    ('xau-volcrush-nom1', 'xau-volcrush-nom1/Sosnoff_VolSurface_EA.ex5',      '1db82a8946e0a892d6a9c29d768a0a9775592c120b12310c642e57d174908946', 73008),
+    ('btc-canal-m5-cap4', 'btc-canal-m5-cap4/BTC_Canal_M5_Niveles_FIXED.ex5', 'a52f89bf9e203669b39eae24c2e8916eb814d7d9a4b1c3fe35f6710be8907066', 136194)
 ON CONFLICT (product_id) DO UPDATE SET
     path = EXCLUDED.path,
     sha256 = EXCLUDED.sha256,
