@@ -224,6 +224,48 @@ function Home() {
               ))}
             </div>
 
+            {/* FEATURED 3Y VERIFIED CANDIDATE (real .ex5 on disk) */}
+            {(category === 'all' || category === 'lab' || category === 'gold' || category === 'mean-reversion' || category === 'no-martingale') && !q && (
+              <section
+                style={{
+                  margin: '14px 0 22px',
+                  padding: '16px 20px',
+                  borderRadius: 12,
+                  border: '1px solid #0d8a3f',
+                  background: '#f0fdf4',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 16,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em', color: '#0d8a3f', marginBottom: 4 }}>
+                    {lang === 'es' ? 'Top candidato 3A' : 'Featured · Top 3Y candidate'}
+                  </div>
+                  <h2 style={{ margin: '0 0 4px', fontSize: 18, color: '#0f172a' }}>
+                    {lang === 'es'
+                      ? 'VolCrush XAUUSD — sin grid, sin martingala — estudio 3A, PF 2.92 hold-out (neto)'
+                      : 'Featured: VolCrush XAUUSD — no grid, no martingale — 3Y study, hold-out PF 2.92 (net)'}
+                  </h2>
+                  <p style={{ margin: 0, fontSize: 13, color: '#334155', lineHeight: 1.5 }}>
+                    {lang === 'es'
+                      ? 'DEV PF 2.76 (99 ops) · HOLD PF 2.92 (43 ops, t=2.61) · FWD 1 sem. PF 2.44 (7 ops) · 26/34 meses+ · 168.7M ticks · Raw $0.07/oz + spread real.'
+                      : 'DEV PF 2.76 (99 trades) · HOLD PF 2.92 (43 trades, t=2.61) · 1-wk FWD PF 2.44 (7 trades) · 26/34 mo+ · 168.7M ticks · Raw $0.07/oz + real spread.'}
+                  </p>
+                </div>
+                <Link
+                  to="/lab/$id"
+                  params={{ id: 'xau-volcrush-nom1' }}
+                  className="btn primary"
+                  style={{ whiteSpace: 'nowrap' }}
+                >
+                  {lang === 'es' ? 'Ver auditoría y gráfico →' : 'Inspect audit & chart →'}
+                </Link>
+              </section>
+            )}
+
             {/* ROW 1: Published MT5 Expert Advisors */}
             {visiblePublished.length > 0 && (
               <section className="mql-row">

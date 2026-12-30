@@ -99,6 +99,11 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
+        <script
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "a9f9de8e54c74342a79a41cb93c912c0"}'
+        />
       </body>
     </html>
   );

@@ -119,6 +119,9 @@ export function PublicStrategyCard({ s }: { s: PublicStrategy; cta?: boolean }) 
       <div className="mql-tile-price">
         <strong>€{RENTAL_TIERS[0].priceEur}/{lang === 'es' ? 'mes' : 'mo'}</strong>
         <span>{lang === 'es' ? `o €${BUYOUT_PRICE_EUR}` : `or €${BUYOUT_PRICE_EUR}`}</span>
+        <span style={{ display: 'block', fontSize: 10.5, color: '#64748b', marginTop: 2 }}>
+          {lang === 'es' ? 'Archivo de entrega en verificación final' : 'Delivery file in final verification'}
+        </span>
       </div>
     </Link>
   );
