@@ -14,6 +14,7 @@ import { getAuthStatus } from '../auth/server';
 import { applyStripeWebhookEvent, canGrantAccessFromSuccessPage, type CheckoutRecord } from './checkout';
 import { getPaymentLedger } from './ledger';
 import { isStripeTestBillingModel, resolveStripeTestPrice } from './prices';
+import { getStripeSecretKey, inspectStripeEnvironment, resolveAppOrigin } from './stripe-env';
 
 export type TestCheckoutRequest = { productId: string; billingModel: 'purchase' | 'rental' };
 export type TestCheckoutResult =
@@ -43,7 +44,8 @@ function typed<T>(): Validator<T | undefined, T> {
 }
 
 function serverEnv(): Record<string, string | undefined> {
-  return typeof process === 'undefined' ? {} : process.env;
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+  return proc?.env ?? {};
 }
 
 function isStripeKey(value: string | undefined): boolean {
@@ -67,6 +69,15 @@ async function createStripeSessionViaApi(args: {
   params.set('metadata[order_id]', args.orderId);
   params.set('metadata[product_id]', args.productId);
   params.set('metadata[billing_model]', args.billingModel);
+  if (args.mode === 'payment') {
+    params.set('payment_intent_data[metadata][order_id]', args.orderId);
+    params.set('payment_intent_data[metadata][product_id]', args.productId);
+    params.set('payment_intent_data[metadata][billing_model]', args.billingModel);
+  } else {
+    params.set('subscription_data[metadata][order_id]', args.orderId);
+    params.set('subscription_data[metadata][product_id]', args.productId);
+    params.set('subscription_data[metadata][billing_model]', args.billingModel);
+  }
   if (args.customerEmail) params.set('customer_email', args.customerEmail);
   params.set('line_items[0][price_data][currency]', args.currency.toLowerCase());
   params.set('line_items[0][price_data][product_data][name]', `Quantora — ${args.productId}`);
@@ -106,9 +117,14 @@ export const createTestCheckoutSession = createServerFn({ method: 'POST' })
     if (!isStripeTestBillingModel(input.billingModel)) {
       return { ok: false, error: 'invalid_product', message: 'Unknown billing model.' };
     }
+    const stripeEnv = inspectStripeEnvironment(env);
+    if (!stripeEnv.modeMatch) {
+      return { ok: false, error: 'stripe_error', message: 'Payment environment configuration mismatch.' };
+    }
+
     const price = resolveStripeTestPrice(input.billingModel);
     const productId = input.productId.trim();
-    const appUrl = (env.APP_URL ?? '').replace(/\/$/, '') || 'http://localhost:3000';
+    const appUrl = resolveAppOrigin(env);
     const successUrl = `${appUrl}/checkout/success`;
     const cancelUrl = `${appUrl}/checkout/cancel`;
 
@@ -123,6 +139,17 @@ export const createTestCheckoutSession = createServerFn({ method: 'POST' })
         error: 'ledger_unavailable',
         message: 'Checkout requires persistence, which is not configured.',
       };
+    }
+
+    if (ledger.kind === 'postgres') {
+      const prodState = await ledger.productState(productId);
+      if (!prodState || prodState.status !== 'available' || prodState.commercialDownloadEnabled !== true) {
+        return {
+          ok: false,
+          error: 'invalid_product',
+          message: 'This strategy is not open for checkout yet.',
+        };
+      }
     }
 
     let record: CheckoutRecord;
@@ -146,7 +173,7 @@ export const createTestCheckoutSession = createServerFn({ method: 'POST' })
     const orderId = record.orderId;
     const persisted = ledger.kind === 'postgres';
 
-    const secretKey = env.STRIPE_SECRET_KEY || env.PAYMENT_SECRET_KEY;
+    const secretKey = getStripeSecretKey(env);
     if (isStripeKey(secretKey)) {
       const created = await createStripeSessionViaApi({
         secretKey: secretKey as string, mode: price.mode, amountMinor: price.amountMinor,

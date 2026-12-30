@@ -6,6 +6,7 @@ import { CustomerDownloads } from '../components/CustomerDownloads';
 import { Footer } from '../components/Footer';
 import { getAuthStatus, signOut } from '../domain/auth/server';
 import { commercialCatalog } from '../commercial/catalog';
+import { getCommercialCatalog } from '../commercial/server';
 import { t } from '../i18n';
 import '../styles/app.css';
 
@@ -36,13 +37,18 @@ function AccountPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState<{ user: { id: string; email: string | null; displayName: string | null; emailVerified: boolean } } | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [paymentsEnabled, setPaymentsEnabled] = useState(false);
   const user = status?.user;
 
   // The guard ran server-side; this light client call refreshes the snapshot
   // after any client-side navigation without duplicating the check.
   void (async () => {
     if (!status) {
-      const next = await getAuthStatus();
+      const [next, catalog] = await Promise.all([
+        getAuthStatus(),
+        getCommercialCatalog().catch(() => null),
+      ]);
+      if (catalog?.flags.paymentsEnabled) setPaymentsEnabled(true);
       setStatus(next as never);
     }
   })();
@@ -113,9 +119,11 @@ function AccountPage() {
           </Link>
         </div>
 
-        <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-          {t('account.accessNote')}
-        </p>
+        {!paymentsEnabled && (
+          <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+            {t('account.accessNote')}
+          </p>
+        )}
 
         <button type="button" className="btn auth-submit" style={{ maxWidth: 220 }} onClick={onSignOut} disabled={signingOut}>
           {signingOut ? t('auth.loading') : t('account.signOut')}

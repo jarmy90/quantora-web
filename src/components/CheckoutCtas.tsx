@@ -10,7 +10,13 @@ import { t } from '../i18n';
 import { getActiveLocale, toTag } from '../i18n/locale';
 import { createTestCheckoutSession } from '../domain/payments/server';
 
-export function CheckoutCtas({ productId }: { productId: string }) {
+export function CheckoutCtas({
+  productId,
+  stripeMode,
+}: {
+  productId: string;
+  stripeMode?: 'live' | 'test' | 'unconfigured';
+}) {
   const lang = toTag(getActiveLocale()) === 'es' ? 'es' : 'en';
   const [busy, setBusy] = useState<'purchase' | 'rental' | null>(null);
   const [accepted, setAccepted] = useState(false);
@@ -43,6 +49,24 @@ export function CheckoutCtas({ productId }: { productId: string }) {
 
   return (
     <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #e2e8f0' }} aria-label="Stripe Checkout">
+      {stripeMode === 'test' && (
+        <div
+          className="mono"
+          style={{
+            fontSize: 10.5,
+            fontWeight: 700,
+            color: '#92400e',
+            background: '#fef3c7',
+            border: '1px solid #fcd34d',
+            borderRadius: 6,
+            padding: '4px 8px',
+            marginBottom: 10,
+            textAlign: 'center',
+          }}
+        >
+          {lang === 'es' ? 'MODO TEST — SIN CARGO REAL' : 'TEST MODE — NO REAL CHARGE'}
+        </div>
+      )}
       <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11.5, lineHeight: 1.5, color: '#475569', marginBottom: 10, cursor: 'pointer' }}>
         <input
           type="checkbox"

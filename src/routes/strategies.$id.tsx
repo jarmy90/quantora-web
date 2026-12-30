@@ -44,6 +44,7 @@ function RealDetail({ s }: { s: PublicStrategy }) {
   const [planMode, setPlanMode] = useState<'rent' | 'buy'>('rent');
   const [rentalIdx, setRentalIdx] = useState(0);
   const [paymentsOn, setPaymentsOn] = useState(false);
+  const [stripeMode, setStripeMode] = useState<'live' | 'test' | 'unconfigured'>('unconfigured');
   const [paymentsChecked, setPaymentsChecked] = useState(false);
 
   if (!paymentsChecked) {
@@ -51,7 +52,12 @@ function RealDetail({ s }: { s: PublicStrategy }) {
     void (async () => {
       try {
         const catalog = await getCommercialCatalog();
-        if (catalog.flags.paymentsEnabled) setPaymentsOn(true);
+        const productKey = s.productId ?? s.id;
+        const entry = catalog.products.find((p) => p.productId === productKey);
+        setStripeMode(catalog.stripeMode);
+        if (catalog.flags.paymentsEnabled && entry?.availability.canStartCheckout) {
+          setPaymentsOn(true);
+        }
       } catch {
         // Keep preview pricing mode if server flag check fails
       }
@@ -432,7 +438,7 @@ function RealDetail({ s }: { s: PublicStrategy }) {
               )}
 
               {paymentsOn ? (
-                <CheckoutCtas productId={s.productId ?? s.id} />
+                <CheckoutCtas productId={s.productId ?? s.id} stripeMode={stripeMode} />
               ) : (
                 <>
                   <Link

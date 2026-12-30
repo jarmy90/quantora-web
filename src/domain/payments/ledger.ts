@@ -50,6 +50,7 @@ export interface PaymentLedger {
   createOrder(draft: LedgerOrderDraft): Promise<CheckoutRecord>;
   findByOrderId(orderId: string): Promise<CheckoutRecord | null>;
   findBySessionId(sessionId: string): Promise<CheckoutRecord | null>;
+  findByProviderReference?(providerRef: string): Promise<CheckoutRecord | null>;
   saveOrder(record: CheckoutRecord): Promise<void>;
   listByCustomer(customerAuthUserId: string): Promise<CheckoutRecord[]>;
   hasProcessedEvent(eventId: string): Promise<boolean>;
@@ -73,6 +74,8 @@ export interface PaymentLedger {
    * single active license and entitlement.
    */
   grantAccessFromOrder(orderId: string, rentalPeriodMs?: number): Promise<void>;
+  /** Revokes license + entitlement when an order is refunded or cancelled. */
+  revokeAccessFromOrder?(orderId: string, reason: 'refunded' | 'cancelled'): Promise<void>;
   /**
    * QNT-0043 · Product commercial state used by the endpoint (catalog state
    * is what can currently be activated in the database).
@@ -102,22 +105,40 @@ export async function applyEventWith(
   if (await ledger.hasProcessedEvent(event.eventId)) {
     return { ok: false, reason: 'event_already_processed' };
   }
-  if (!event.orderId) {
+  let resolvedOrderId = event.orderId;
+  let record: CheckoutRecord | null = null;
+  if (resolvedOrderId) {
+    record = await ledger.findByOrderId(resolvedOrderId);
+  }
+  if (!record && event.providerReference) {
+    if (ledger.findByProviderReference) {
+      record = await ledger.findByProviderReference(event.providerReference);
+    }
+    if (!record) {
+      record = await ledger.findBySessionId(event.providerReference);
+    }
+    if (record) {
+      resolvedOrderId = record.orderId;
+    }
+  }
+  if (!resolvedOrderId || !record) {
     await ledger.recordEvent(event);
     return { ok: false, reason: 'order_not_found' };
   }
-  const record = await ledger.findByOrderId(event.orderId);
-  if (!record) {
-    await ledger.recordEvent(event);
-    return { ok: false, reason: 'order_not_found' };
-  }
-  const next = applyStripeWebhookEvent(record, { eventId: event.eventId, type: event.type });
+  const normalizedEvent: LedgerEvent = { ...event, orderId: resolvedOrderId };
+  const next = applyStripeWebhookEvent(record, { eventId: normalizedEvent.eventId, type: normalizedEvent.type });
   await ledger.saveOrder(next.record);
-  await ledger.recordEvent(event);
-  // QNT-0043: every successfully applied event that settles money grants (or
-  // refreshes) the matching license + entitlement.
+  await ledger.recordEvent(normalizedEvent);
+  // QNT-0043: grant/extend license on paid/active, revoke on refunded/cancelled.
   if (next.applied) {
-    await ledger.grantAccessFromOrder(event.orderId);
+    if (next.record.status === 'paid' || next.record.status === 'active') {
+      await ledger.grantAccessFromOrder(resolvedOrderId);
+    } else if (
+      (next.record.status === 'refunded' || next.record.status === 'cancelled') &&
+      ledger.revokeAccessFromOrder
+    ) {
+      await ledger.revokeAccessFromOrder(resolvedOrderId, next.record.status);
+    }
   }
   return { ok: true, applied: next.applied, record: next.record, duplicate: false };
 }
@@ -136,6 +157,7 @@ export function createMemoryLedger(): PaymentLedger {
   const events = new Set<string>();
   const accesses = new Map<string, DownloadAccess>();
   const licensesByOrder = new Map<string, string>();
+  const providerRefs = new Map<string, string>();
   const downloads: { customerAuthUserId: string; productId: string; occurredAt: string }[] = [];
 
   const ledger: PaymentLedger = {
@@ -167,6 +189,10 @@ export function createMemoryLedger(): PaymentLedger {
       }
       return null;
     },
+    async findByProviderReference(providerRef) {
+      const orderId = providerRefs.get(providerRef);
+      return orderId ? orders.get(orderId) ?? null : null;
+    },
     async saveOrder(record) {
       orders.set(record.orderId, record);
     },
@@ -180,6 +206,9 @@ export function createMemoryLedger(): PaymentLedger {
     },
     async recordEvent(event) {
       events.add(event.eventId);
+      if (event.orderId && event.providerReference) {
+        providerRefs.set(event.providerReference, event.orderId);
+      }
     },
     async applyEvent(event) {
       return applyEventWith(ledger, event);
@@ -205,7 +234,19 @@ export function createMemoryLedger(): PaymentLedger {
       const record = orders.get(orderId);
       const done = record && (record.status === 'paid' || record.status === 'active');
       if (!record || !done) return;
-      if (licensesByOrder.has(orderId)) return;
+      const existingId = licensesByOrder.get(orderId);
+      if (existingId) {
+        const existing = accesses.get(existingId);
+        if (existing && record.billingModel === 'rental') {
+          const currentExp = existing.license.expiresAt ? Date.parse(existing.license.expiresAt) : Date.now();
+          const baseMs = Number.isFinite(currentExp) && currentExp > Date.now() ? currentExp : Date.now();
+          existing.license.status = 'active';
+          existing.license.expiresAt = new Date(baseMs + (rentalPeriodMs ?? RENTAL_PERIOD_MS)).toISOString();
+          existing.entitlement.status = 'granted';
+          existing.entitlement.canDownload = true;
+        }
+        return;
+      }
       const now = Date.now();
       const expiresAt =
         record.billingModel === 'rental'
@@ -219,6 +260,16 @@ export function createMemoryLedger(): PaymentLedger {
       };
       accesses.set(access.license.licenseId, access);
       licensesByOrder.set(orderId, access.license.licenseId);
+    },
+
+    async revokeAccessFromOrder(orderId: string) {
+      const licenseId = licensesByOrder.get(orderId);
+      if (!licenseId) return;
+      const existing = accesses.get(licenseId);
+      if (!existing) return;
+      existing.license.status = 'revoked';
+      existing.entitlement.status = 'revoked';
+      existing.entitlement.canDownload = false;
     },
 
     /** QNT-0043 · Memory mirrors the catalog state set through setMemoryProductState. */
@@ -273,11 +324,19 @@ export function getMemoryLedger(): PaymentLedger {
  * the client bundle.
  */
 export async function getPaymentLedger(): Promise<PaymentLedger | null> {
-  const url = typeof process === 'undefined' ? undefined : process.env.DATABASE_URL;
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+  const env = proc?.env ?? {};
+  const supabaseUrl = env.SUPABASE_URL?.trim() || env.VITE_SUPABASE_URL?.trim();
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (supabaseUrl && serviceKey) {
+    const { createSupabaseLedger } = await import('./supabase-ledger');
+    return createSupabaseLedger(supabaseUrl, serviceKey);
+  }
+  const url = env.DATABASE_URL?.trim();
   if (url && url.length > 0) {
     const { createPostgresLedger } = await import('./postgres-ledger');
     return createPostgresLedger(url);
   }
-  if (resolveAppEnv() === 'production') return null;
+  if (resolveAppEnv(env) === 'production') return null;
   return getMemoryLedger();
 }

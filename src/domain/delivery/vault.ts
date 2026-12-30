@@ -34,11 +34,13 @@ const numOrNull = (value: unknown): number | null =>
   value === null || value === undefined ? null : Number(value);
 
 export async function createVaultSigner(): Promise<VaultSigner | null> {
-  if (typeof process === 'undefined') return null;
-  const dbUrl = process.env.DATABASE_URL;
-  const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!dbUrl || !supabaseUrl || !serviceKey) return null;
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+  const env = proc?.env;
+  if (!env) return null;
+  const dbUrl = env.DATABASE_URL?.trim();
+  const supabaseUrl = env.SUPABASE_URL?.trim() || env.VITE_SUPABASE_URL?.trim();
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!supabaseUrl || !serviceKey) return null;
 
   const { createClient } = await import('@supabase/supabase-js');
   const client = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
@@ -46,11 +48,22 @@ export async function createVaultSigner(): Promise<VaultSigner | null> {
   return {
     async fileFor(productId: string) {
       if (productId.length === 0) return null;
-      const rows = (await sql()`
-        SELECT path, sha256, bytes FROM product_files WHERE product_id = ${productId} LIMIT 1
-      `) as Row[];
-      if (rows.length === 0) return null;
-      const row = rows[0];
+      let row: Row | null = null;
+      if (dbUrl) {
+        const rows = (await sql()`
+          SELECT path, sha256, bytes FROM product_files WHERE product_id = ${productId} LIMIT 1
+        `) as Row[];
+        row = rows[0] ?? null;
+      } else {
+        const { data, error } = await client
+          .from('product_files')
+          .select('path, sha256, bytes')
+          .eq('product_id', productId)
+          .maybeSingle();
+        if (error || !data) return null;
+        row = data as Row;
+      }
+      if (!row) return null;
       const bytes = numOrNull(row.bytes);
       const sha256 = text(row.sha256);
       const path = text(row.path);
@@ -60,7 +73,10 @@ export async function createVaultSigner(): Promise<VaultSigner | null> {
     async signPath(path: string, ttlSeconds: number = VAULT_SIGNED_URL_TTL_SECONDS) {
       if (path.length === 0 || ttlSeconds <= 0) return null;
       try {
-        const { data, error } = await client.storage.from(VAULT_BUCKET).createSignedUrl(path, ttlSeconds);
+        const fileName = path.split('/').filter(Boolean).pop();
+        const { data, error } = await client.storage
+          .from(VAULT_BUCKET)
+          .createSignedUrl(path, ttlSeconds, fileName ? { download: fileName } : undefined);
         if (error || !data?.signedUrl) return null;
         return data.signedUrl;
       } catch {
