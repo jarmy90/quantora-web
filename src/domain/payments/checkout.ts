@@ -34,12 +34,22 @@ export function applyStripeWebhookEvent(
   const now = new Date().toISOString();
   const seen = [...record.stripeEventIds, event.eventId];
   if (event.type === 'checkout.session.completed' || event.type === 'invoice.paid') {
+    if (record.status === 'active' && record.billingModel === 'rental' && event.type === 'invoice.paid') {
+      return { record: { ...record, stripeEventIds: seen, updatedAt: now }, applied: true };
+    }
     if (record.status !== 'pending') return { record: { ...record, stripeEventIds: seen, updatedAt: now }, applied: false };
     const next: CheckoutRecordStatus = record.billingModel === 'rental' ? 'active' : 'paid';
     return { record: { ...record, status: next, stripeEventIds: seen, updatedAt: now }, applied: true };
   }
-  if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
-    if (record.status !== 'pending') return { record: { ...record, stripeEventIds: seen, updatedAt: now }, applied: false };
+  if (
+    event.type === 'checkout.session.expired' ||
+    event.type === 'checkout.session.async_payment_failed' ||
+    event.type === 'invoice.payment_failed' ||
+    event.type === 'customer.subscription.deleted'
+  ) {
+    if (record.status !== 'pending' && record.status !== 'active') {
+      return { record: { ...record, stripeEventIds: seen, updatedAt: now }, applied: false };
+    }
     return { record: { ...record, status: 'cancelled', stripeEventIds: seen, updatedAt: now }, applied: true };
   }
   if (event.type === 'charge.refunded' || event.type === 'charge.refund.updated') {

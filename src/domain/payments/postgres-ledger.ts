@@ -16,6 +16,7 @@ import { sql } from '../../db';
 import { RENTAL_PERIOD_MS } from '../delivery/access';
 import type { CheckoutRecord, CheckoutRecordStatus } from './checkout';
 import { applyEventWith, type LedgerEvent, type LedgerOrderDraft, type PaymentLedger } from './ledger';
+import { isLivePaymentEnvironment, isTestStripeReference } from './stripe-env';
 
 type Row = Record<string, unknown>;
 
@@ -168,6 +169,20 @@ export function createPostgresLedger(_url?: string): PaymentLedger {
       return rows.length > 0 ? rowToRecord(rows[0]) : null;
     },
 
+    async findByProviderReference(providerRef: string): Promise<CheckoutRecord | null> {
+      if (!providerRef) return null;
+      const rows = (await sql()`
+        SELECT o.order_id, o.customer_id, o.status, o.amount_minor, o.currency, o.billing_model,
+               o.stripe_session_id, o.created_at, o.updated_at, p.product_id,
+               (SELECT array_agg(e.event_id) FROM stripe_events e WHERE e.order_id = o.order_id) AS event_ids
+        FROM orders o
+        JOIN products p ON p.id = o.product_ref
+        WHERE o.provider_reference = ${providerRef}
+        LIMIT 1
+      `) as Row[];
+      return rows.length > 0 ? rowToRecord(rows[0]) : null;
+    },
+
     /** Persists the new state and mirrors it into `payments`. */
     async saveOrder(record: CheckoutRecord): Promise<void> {
       await sql()`
@@ -244,17 +259,26 @@ export function createPostgresLedger(_url?: string): PaymentLedger {
     async activeDownloadAccess(customerAuthUserId: string, productId: string) {
       const rows = (await sql()`
         SELECT l.license_id, l.order_id, l.status AS license_status, l.expires_at,
-               e.status AS entitlement_status, e.can_download
+               e.status AS entitlement_status, e.can_download,
+               o.stripe_session_id, o.provider_reference
         FROM customers c
         JOIN licenses l ON l.customer_id = c.customer_id
         JOIN products p ON p.id = l.product_ref AND p.product_id = ${productId}
+        JOIN orders o ON o.order_id = l.order_id
         LEFT JOIN entitlements e ON e.license_id = l.license_id
         WHERE c.auth_user_id = ${customerAuthUserId}
         ORDER BY l.created_at DESC
-        LIMIT 1
+        LIMIT 5
       `) as Row[];
-      if (rows.length === 0) return null;
-      const row = rows[0];
+      const liveMode = isLivePaymentEnvironment();
+      const row = rows.find((candidate) => {
+        if (!liveMode) return true;
+        return (
+          !isTestStripeReference(textOrNull(candidate.stripe_session_id)) &&
+          !isTestStripeReference(textOrNull(candidate.provider_reference))
+        );
+      });
+      if (!row) return null;
       return {
         license: {
           licenseId: text(row.license_id),
@@ -296,6 +320,20 @@ export function createPostgresLedger(_url?: string): PaymentLedger {
         SELECT license.customer_id, license.product_ref, license.license_id, 'granted', true, false
         FROM license
         ON CONFLICT DO NOTHING
+      `;
+    },
+
+    async revokeAccessFromOrder(orderId: string): Promise<void> {
+      if (!isUuid(orderId)) return;
+      await sql()`
+        UPDATE licenses
+        SET status = 'revoked', updated_at = now()
+        WHERE order_id = ${orderId}
+      `;
+      await sql()`
+        UPDATE entitlements
+        SET status = 'revoked', can_download = false, updated_at = now()
+        WHERE license_id IN (SELECT license_id FROM licenses WHERE order_id = ${orderId})
       `;
     },
 

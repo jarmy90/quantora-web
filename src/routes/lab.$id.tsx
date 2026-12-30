@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { RESEARCH_LAB_PIPELINE } from '../data/strategyMeta';
+import { useState } from 'react';
+import { getCommercialCatalog } from '../commercial/server';
+import { CheckoutCtas } from '../components/CheckoutCtas';
+import { BUYOUT_PRICE_EUR, RENTAL_TIERS, RESEARCH_LAB_PIPELINE } from '../data/strategyMeta';
 import labCurvesRaw from '../data/labCurves.json';
 import { InteractiveEquityDrawdownChart } from '../components/AnalyticsCharts';
 import { getActiveLocale, toTag } from '../i18n/locale';
@@ -23,6 +26,25 @@ function LabDetail() {
   const { id } = Route.useParams();
   const lang = toTag(getActiveLocale()) === 'es' ? 'es' : 'en';
   const item = RESEARCH_LAB_PIPELINE.find((x) => x.id === id);
+  const [canCheckout, setCanCheckout] = useState(false);
+  const [stripeMode, setStripeMode] = useState<'live' | 'test' | 'unconfigured'>('unconfigured');
+  const [checked, setChecked] = useState(false);
+
+  if (item && item.status !== 'rejected' && item.eaBinary && !checked) {
+    setChecked(true);
+    void (async () => {
+      try {
+        const catalog = await getCommercialCatalog();
+        const entry = catalog.products.find((p) => p.productId === item.id);
+        setStripeMode(catalog.stripeMode);
+        if (catalog.flags.paymentsEnabled && entry?.availability.canStartCheckout) {
+          setCanCheckout(true);
+        }
+      } catch {
+        // Keep preview state if server check fails
+      }
+    })();
+  }
 
   if (!item) {
     return (
@@ -97,20 +119,75 @@ function LabDetail() {
                 ? lang === 'es'
                   ? 'ARCHIVO DE TRANSPARENCIA — NO ESTÁ A LA VENTA'
                   : 'TRANSPARENCY ARCHIVE — NOT FOR SALE'
-                : lang === 'es'
-                  ? 'LABORATORIO 3 AÑOS — PREVIEW DE VALIDACIÓN'
-                  : '3-YEAR RESEARCH LAB — PREVIEW ONLY'}
+                : item.status !== 'rejected' && item.eaBinary
+                  ? lang === 'es'
+                    ? 'BINARIO .EX5 COMPILADO Y AUDITADO (3 AÑOS REAL-TICK)'
+                    : 'VERIFIED .EX5 BINARY — 3-YEAR REAL-TICK AUDIT'
+                  : lang === 'es'
+                    ? 'LABORATORIO 3 AÑOS — PREVIEW DE VALIDACIÓN'
+                    : '3-YEAR RESEARCH LAB — PREVIEW ONLY'}
             </strong>
             <span>
               {item.status === 'rejected'
                 ? lang === 'es'
                   ? 'Publicamos también las estrategias que fallaron fuera de muestra.'
                   : 'We transparently publish strategies that failed out-of-sample checks.'
-                : lang === 'es'
-                  ? 'Aún no está a la venta; pasa por empaquetado MT5 y forward demo antes de comercializarse.'
-                  : 'Not yet listed for checkout; completing MT5 packaging and demo forward first.'}
+                : item.status !== 'rejected' && item.eaBinary
+                  ? canCheckout
+                    ? lang === 'es'
+                      ? 'Checkout Stripe activo con entrega protegida en /account. Empieza siempre en cuenta demo.'
+                      : 'Stripe checkout active with protected .ex5 delivery in /account. Always test on demo first.'
+                    : lang === 'es'
+                      ? 'El archivo compilado .ex5 ya está listo en bóveda privada; activación comercial final de cobros en curso.'
+                      : 'Compiled .ex5 binary is stored in our private vault; final live billing activation in progress.'
+                  : lang === 'es'
+                    ? 'Aún no está a la venta; pasa por empaquetado MT5 y forward demo antes de comercializarse.'
+                    : 'Not yet listed for checkout; completing MT5 packaging and demo forward first.'}
             </span>
           </div>
+
+          {item.status !== 'rejected' && item.eaBinary && (
+            <section className="mql-panel" style={{ marginTop: 18 }} aria-label="License and access">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+                <div style={{ flex: '1 1 320px' }}>
+                  <div className="eyebrow" style={{ marginBottom: 6 }}>
+                    {lang === 'es' ? 'Licencia y descarga MT5' : 'MT5 License & Protected Download'}
+                  </div>
+                  <h2 style={{ fontSize: 22, margin: '0 0 6px' }}>
+                    {lang === 'es'
+                      ? `€${RENTAL_TIERS[0].priceEur}/mes alquiler · €${BUYOUT_PRICE_EUR} compra única`
+                      : `€${RENTAL_TIERS[0].priceEur}/mo rental · €${BUYOUT_PRICE_EUR} lifetime license`}
+                  </h2>
+                  <p className="muted" style={{ fontSize: 13.5, margin: 0, lineHeight: 1.6 }}>
+                    {lang === 'es'
+                      ? 'Entrega instantánea del binario .ex5 mediante enlace firmado de 5 minutos en /account tras la confirmación del webhook de Stripe. Sin permanencia en alquiler.'
+                      : 'Protected .ex5 download via 5-minute signed URL in /account immediately after Stripe webhook confirmation. Cancel monthly rental anytime.'}
+                  </p>
+                </div>
+                <div style={{ flex: '0 1 340px', width: '100%' }}>
+                  {canCheckout ? (
+                    <CheckoutCtas productId={item.id} stripeMode={stripeMode} />
+                  ) : (
+                    <>
+                      <Link
+                        className="btn primary"
+                        style={{ width: '100%', textAlign: 'center' }}
+                        to="/register"
+                        search={{ returnTo: `/lab/${item.id}` } as never}
+                      >
+                        {lang === 'es' ? 'Crear cuenta — Acceso inmediato' : 'Create account — Ready for launch'}
+                      </Link>
+                      <p className="mono" style={{ fontSize: 10.5, color: 'var(--muted)', margin: '8px 0 0' }}>
+                        {lang === 'es'
+                          ? 'SKU verificado con binario .ex5 en bóveda privada. Cobros reales pendientes de activación final.'
+                          : 'Verified SKU with .ex5 binary in private vault. Live billing pending final activation.'}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* REAL IC MARKETS OHLC CHART */}
           <figure className="schematic-card" style={{ marginTop: 18 }}>
