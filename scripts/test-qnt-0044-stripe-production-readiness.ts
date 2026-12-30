@@ -191,6 +191,9 @@ check('checkout propagates metadata to payment_intent and subscription', serverS
 const healthSrc = read('src/routes/api/stripe/health.ts');
 check('health endpoint does not expose secret values', !healthSrc.includes('secretKey') && !healthSrc.includes('webhookSecret') && healthSrc.includes('hasSecretKey') && healthSrc.includes('hasWebhookSecret'));
 
+const commServerSrc = read('src/commercial/server.ts');
+check('commercial server passes active plans to getProductAvailability', commServerSrc.includes('activePlans') && !commServerSrc.includes('commercialDownloadEnabled: downloadEnabled },\n          [],'));
+
 // 6. Migration 006 contract
 const mig006 = read('db/migrations/live/006_stripe_production_ready.sql');
 check('migration 006 grants service_role access', mig006.includes('TO service_role'));

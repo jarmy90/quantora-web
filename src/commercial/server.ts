@@ -10,6 +10,7 @@ import { getPublicFeatureFlags } from '../config';
 import { getProductAvailability } from '../domain/commercial/rules';
 import type { ProductStatus } from '../domain/commercial/product';
 import { getPaymentLedger } from '../domain/payments/ledger';
+import { STRIPE_TEST_CURRENCY, STRIPE_TEST_PRICES } from '../domain/payments/prices';
 import { inspectStripeEnvironment, type StripeRuntimeMode } from '../domain/payments/stripe-env';
 import { commercialCatalog, type CommercialCatalogEntry } from './catalog';
 
@@ -49,9 +50,28 @@ export const getCommercialCatalog = createServerFn().handler(
         }
         const status = liveState.status as ProductStatus;
         const downloadEnabled = liveState.commercialDownloadEnabled === true;
+        const activePlans =
+          status === 'available' && downloadEnabled
+            ? [
+                {
+                  status: 'active' as const,
+                  billingModel: 'purchase' as const,
+                  billingInterval: 'one_time' as const,
+                  priceAmountMinor: STRIPE_TEST_PRICES.purchase.amountMinor,
+                  currency: STRIPE_TEST_CURRENCY,
+                },
+                {
+                  status: 'active' as const,
+                  billingModel: 'rental' as const,
+                  billingInterval: 'monthly' as const,
+                  priceAmountMinor: STRIPE_TEST_PRICES.rental.amountMinor,
+                  currency: STRIPE_TEST_CURRENCY,
+                },
+              ]
+            : [];
         const availability = getProductAvailability(
           { status, commercialDownloadEnabled: downloadEnabled },
-          [],
+          activePlans,
         );
         products.push({
           ...entry,
