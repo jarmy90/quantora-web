@@ -266,7 +266,7 @@ export const enUS = {
   'register.checkYourEmail': 'Check your inbox',
   'register.checkYourEmailBody':
     'We sent a confirmation link to your email. Once you confirm, you can sign in.',
-  'register.success': 'Account created. Check your email to confirm.',
+  'register.success': 'Account created. Taking you to your account…',
 
   'forgot.title': 'Reset your password',
   'forgot.body': 'Enter your email and we will send you a secure link to choose a new password.',

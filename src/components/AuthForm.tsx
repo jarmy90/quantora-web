@@ -83,7 +83,7 @@ export function AuthForm({
         if (!result.ok) {
           setError(result.message);
         } else if (result.requiresEmailVerification) {
-          setDone(t('register.checkYourEmail'));
+          setDone(`${t('register.checkYourEmail')} — ${t('register.checkYourEmailBody')}`);
         } else {
           setDone(t('register.success'));
           await router.navigate({ to: '/account' });
