@@ -270,7 +270,7 @@ export const esES: Record<string, string> = {
   'register.checkYourEmail': 'Revisa tu bandeja de entrada',
   'register.checkYourEmailBody':
     'Te hemos enviado un enlace de confirmación a tu correo. Una vez confirmado, podrás iniciar sesión.',
-  'register.success': 'Cuenta creada. Revisa tu correo para confirmarla.',
+  'register.success': 'Cuenta creada. Te llevamos a tu cuenta…',
 
   'forgot.title': 'Restablece tu contraseña',
   'forgot.body':

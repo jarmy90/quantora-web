@@ -111,6 +111,13 @@ export class SupabaseAuthService implements AuthService {
       },
     });
     if (error) return mapError(error);
+    if (!data.session && Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
+      return {
+        ok: false,
+        error: 'email_taken',
+        message: 'An account with that email already exists. Please sign in instead.',
+      };
+    }
     if (data.session) {
       // SignUp returned a session directly (rare; usually email confirmation
       // is required). The createServerClient adapter already persisted it.
