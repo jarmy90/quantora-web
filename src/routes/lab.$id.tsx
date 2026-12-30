@@ -138,7 +138,7 @@ function LabDetail() {
             <div className="eyebrow" style={{ marginBottom: 10 }}>
               {lang === 'es' ? 'Resultados auditados (DEV vs HOLD vs FWD)' : 'Audited Metrics (DEV vs HOLD vs FWD)'}
             </div>
-            <div className="compare-wrap" style={{ marginBottom: 0 }}>
+            <div className="compare-wrap compare-wrap-compact" style={{ marginBottom: 0 }}>
               <table className="compare-table">
                 <thead>
                   <tr>

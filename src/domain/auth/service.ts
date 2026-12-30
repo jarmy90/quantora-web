@@ -54,6 +54,12 @@ function mapError(error: { status?: number; message?: string; code?: string }): 
   if (message.includes('network') || message.includes('fetch')) {
     return { ok: false, error: 'network_error', message: 'Network problem. Check your connection and try again.' };
   }
+  if (code === 'over_email_send_rate_limit' || code === '429' || message.includes('rate limit') || message.includes('security purposes')) {
+    return { ok: false, error: 'rate_limited', message: 'Too many email requests in a short time. Please wait a minute and try again.' };
+  }
+  if (typeof console !== 'undefined') {
+    console.error('[auth] unmapped error', { status: error.status ?? null, code: error.code ?? null });
+  }
   return { ok: false, error: 'unknown', message: 'Something went wrong. Please try again.' };
 }
 

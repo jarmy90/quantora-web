@@ -43,6 +43,7 @@ export type AuthErrorCode =
   | 'weak_password'
   | 'expired_link'
   | 'network_error'
+  | 'rate_limited'
   | 'not_configured'
   | 'invalid_callback'
   | 'unknown';
