@@ -97,7 +97,7 @@ export const Route = createFileRoute('/api/stripe/webhook')({
         }
 
         const stripeEnv = inspectStripeEnvironment(env);
-        if (stripeEnv.hasSecretKey && !stripeEnv.modeMatch) {
+        if (!stripeEnv.modeMatch) {
           return json({ ok: false, error: 'stripe_mode_mismatch' }, 503);
         }
         if (typeof event.livemode === 'boolean' && stripeEnv.stripeMode !== 'unconfigured') {

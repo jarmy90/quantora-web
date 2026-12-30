@@ -495,7 +495,7 @@ export function createSupabaseLedger(supabaseUrl: string, serviceRoleKey: string
         .single();
       if (licInsert.error || !licInsert.data?.license_id) return;
 
-      await client.from('entitlements').insert({
+      const entInsert = await client.from('entitlements').insert({
         customer_id: text(orderRes.data.customer_id),
         product_ref: text(orderRes.data.product_ref),
         license_id: text(licInsert.data.license_id),
@@ -503,6 +503,9 @@ export function createSupabaseLedger(supabaseUrl: string, serviceRoleKey: string
         can_download: true,
         can_view_customer_content: false,
       });
+      if (entInsert.error) {
+        throw new Error('entitlement_grant_failed');
+      }
     },
 
     async revokeAccessFromOrder(orderId: string, _reason: 'refunded' | 'cancelled'): Promise<void> {

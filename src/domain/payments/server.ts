@@ -9,12 +9,12 @@
  */
 import { createServerFn } from '@tanstack/react-start';
 import type { Validator } from '@tanstack/router-core';
-import { getFeatureFlags } from '../../config';
+import { getFeatureFlags, resolveAppEnv } from '../../config';
 import { getAuthStatus } from '../auth/server';
 import { applyStripeWebhookEvent, canGrantAccessFromSuccessPage, type CheckoutRecord } from './checkout';
 import { getPaymentLedger } from './ledger';
 import { isStripeTestBillingModel, resolveStripeTestPrice } from './prices';
-import { getStripeSecretKey, inspectStripeEnvironment, resolveAppOrigin } from './stripe-env';
+import { detectStripeKeyMode, getStripeSecretKey, inspectStripeEnvironment, resolveAppOrigin } from './stripe-env';
 
 export type TestCheckoutRequest = { productId: string; billingModel: 'purchase' | 'rental' };
 export type TestCheckoutResult =
@@ -49,11 +49,12 @@ function serverEnv(): Record<string, string | undefined> {
 }
 
 function isStripeKey(value: string | undefined): boolean {
-  return Boolean(value && (value.startsWith('sk_test_') || value.startsWith('sk_live_')));
+  const mode = detectStripeKeyMode(value);
+  return mode === 'test' || mode === 'live';
 }
 
 function isLiveStripeKey(value: string | undefined): boolean {
-  return Boolean(value && value.startsWith('sk_live_'));
+  return detectStripeKeyMode(value) === 'live';
 }
 
 async function createStripeSessionViaApi(args: {
@@ -176,8 +177,8 @@ export const createTestCheckoutSession = createServerFn({ method: 'POST' })
     const secretKey = getStripeSecretKey(env);
     if (isStripeKey(secretKey)) {
       const created = await createStripeSessionViaApi({
-        secretKey: secretKey as string, mode: price.mode, amountMinor: price.amountMinor,
-        currency: price.currency, productId, billingModel: input.billingModel,
+        secretKey: secretKey as string, mode: price.mode, amountMinor: record.amountMinor,
+        currency: record.currency, productId, billingModel: input.billingModel,
         orderId, customerEmail: status.user.email, successUrl, cancelUrl,
       });
       if (!created.url) {
@@ -186,10 +187,10 @@ export const createTestCheckoutSession = createServerFn({ method: 'POST' })
       await ledger.saveOrder({ ...record, stripeSessionId: created.id });
       return {
         ok: true, url: created.url, orderId, mode: 'stripe',
-        amountMinor: price.amountMinor, currency: price.currency, persisted,
+        amountMinor: record.amountMinor, currency: record.currency, persisted,
       };
     }
-    if (env.APP_ENV === 'production' || isLiveStripeKey(secretKey)) {
+    if (resolveAppEnv(env) === 'production' || isLiveStripeKey(secretKey)) {
       return {
         ok: false,
         error: 'stripe_error',
